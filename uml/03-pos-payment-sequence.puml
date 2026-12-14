@@ -1,0 +1,55 @@
+@startuml TechStore_POS_Payment_Sequence
+actor Cashier
+participant "POS App" as POS
+participant "Local IndexedDB" as Local
+participant "Backend API" as API
+participant "Payment Service" as Pay
+participant "Inventory Service" as Inv
+participant "Accounting Service" as Acc
+ database "PostgreSQL" as DB
+
+Cashier -> POS: Add products and quantities
+POS -> Local: Read cached catalog and stock
+Cashier -> POS: Select customer and checkout
+POS -> POS: Calculate total and mixed USD/LBP tender
+
+alt Online and cash payment
+  POS -> API: Submit sale + idempotency key
+  API -> Inv: Validate stock
+  Inv -> DB: Lock/check stock rows
+  DB --> Inv: Stock available
+  API -> Pay: Validate payment allocation
+  Pay -> DB: Persist payment records
+  API -> Inv: Commit stock movement
+  API -> Acc: Create journal entries
+  Acc -> DB: Post balanced entries
+  API -> DB: Commit sale transaction
+  API --> POS: Completed sale + receipt data
+  POS -> Local: Update local cache
+  POS --> Cashier: Show completed receipt
+else Offline cash sale
+  POS -> Local: Save sale as PendingSync
+  POS -> Local: Save local stock movement
+  POS --> Cashier: Show local receipt / offline notice
+else External card or bank payment
+  POS -> API: Create payment intent / pending record
+  API -> Pay: Request gateway or operator verification
+  Pay --> API: Pending verification
+  API --> POS: Pending status
+  POS --> Cashier: Do not mark as paid until confirmed
+end
+
+opt Later synchronization of offline sale
+  POS -> API: Sync queued operation + same idempotency key
+  API -> DB: Check idempotency key
+  alt Already processed
+    DB --> API: Return existing result
+  else New operation
+    API -> Inv: Revalidate stock and commit
+    API -> Pay: Validate cash payment
+    API -> Acc: Post accounting entries
+    API -> DB: Commit sale and sync result
+  end
+  API --> POS: Sync result or conflict
+end
+@enduml

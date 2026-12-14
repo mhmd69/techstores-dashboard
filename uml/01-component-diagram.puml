@@ -1,0 +1,97 @@
+@startuml TechStore_Component_Diagram
+left to right direction
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+actor Admin
+actor Cashier
+actor Customer
+
+package "Client Applications" {
+  [Admin Dashboard] as AdminUI
+  [POS Web App / PWA] as POS
+  [Customer Storefront] as Storefront
+  [Localisation (EN / AR, RTL)] as I18n
+}
+AdminUI ..> I18n
+POS ..> I18n
+
+package "Backend API (Target Architecture)" {
+  [Authentication & RBAC] as Auth
+  [Product & Inventory Module] as Inventory
+  [Sales & POS Module] as Sales
+  [Payment & Cash Module] as Payments
+  [Financial Services Module] as FinServices
+  [Subscription & SIM Module] as Telecom
+  [E-commerce & Orders Module] as Ecommerce
+  [Website CMS Module] as CMS
+  [Accounting & Reporting Module] as Accounting
+  [Offline Sync API] as Sync
+  [Audit & Notifications] as Audit
+}
+
+database "PostgreSQL" as DB
+queue "Redis / Job Queue" as Queue
+cloud "Object Storage" as Storage
+
+cloud "External Providers" {
+  [Payment Gateway]
+  [Telecom / Recharge API]
+  [Remittance Provider]
+  [Bill Payment Provider]
+  [Email / WhatsApp Service]
+}
+
+Admin --> AdminUI
+Cashier --> POS
+Customer --> Storefront
+AdminUI --> Auth
+POS --> Auth
+Storefront --> Ecommerce
+AdminUI --> Inventory
+AdminUI --> FinServices
+AdminUI --> CMS
+POS --> Sales
+POS --> Sync
+Sales --> Payments
+Sales --> Inventory
+Payments --> Accounting
+FinServices --> Payments
+FinServices --> Accounting
+Telecom --> FinServices
+Ecommerce --> Inventory
+Ecommerce --> Payments
+CMS --> Storage
+Inventory --> DB
+Sales --> DB
+Payments --> DB
+FinServices --> DB
+Telecom --> DB
+Ecommerce --> DB
+CMS --> DB
+Accounting --> DB
+Auth --> DB
+Audit --> DB
+Sync --> DB
+FinServices --> Queue
+Telecom --> Queue
+Ecommerce --> Queue
+Audit --> Queue
+Payments ..> [Payment Gateway]
+Telecom ..> [Telecom / Recharge API]
+FinServices ..> [Remittance Provider]
+FinServices ..> [Bill Payment Provider]
+Audit ..> [Email / WhatsApp Service]
+
+note bottom of POS
+Offline sales are stored locally in IndexedDB.
+The current HTML prototype uses browser localStorage
+and a simulated sync queue; it has no backend yet.
+end note
+
+note right of I18n
+Implemented (prototype): English/Arabic switch,
+right-to-left layout, Arabic dictionary applied to the UI.
+Planned: message keys (ICU), Arabic receipts and storefront.
+end note
+@enduml

@@ -1,0 +1,36 @@
+@startuml TechStore_Website_Order_Sequence
+actor Customer
+participant "Storefront" as Web
+participant "E-commerce API" as API
+participant "Inventory Service" as Inv
+participant "Payment Service" as Pay
+participant "Order Service" as Orders
+participant "Accounting Service" as Acc
+database PostgreSQL as DB
+
+Customer -> Web: Browse catalog
+Web -> API: Request products and availability
+API -> Inv: Read sellable stock
+Inv -> DB: Query products and inventory
+DB --> Web: Product catalog
+Customer -> Web: Add to cart and checkout
+Web -> API: Submit order
+API -> Inv: Reserve stock
+Inv -> DB: Create reservation
+API -> Orders: Create order
+Orders -> DB: Save order + items
+API -> Pay: Create payment / COD record
+Pay --> API: Payment state
+API --> Web: Order confirmation and number
+Web --> Customer: Show confirmation
+
+alt Payment confirmed
+  Pay -> Orders: Payment confirmed event
+  Orders -> Acc: Post sale accounting entries
+  Orders -> Inv: Convert reservation to deduction
+else Payment failed or expired
+  Orders -> Inv: Release stock reservation
+  Orders -> DB: Update order status
+end
+
+@enduml

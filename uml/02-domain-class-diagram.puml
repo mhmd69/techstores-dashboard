@@ -1,0 +1,154 @@
+@startuml TechStore_Domain_Class_Diagram
+skinparam classAttributeIconSize 0
+hide methods
+
+class User {
+  +id: UUID
+  +name: string
+  +email: string
+  +status: UserStatus
+}
+class Role { +id: UUID +name: string }
+class Permission { +id: UUID +code: string }
+class Customer { +id: UUID +name: string +phone: string }
+class Product { +id: UUID +sku: string +name: string +category: string +sellingPrice: Decimal +currency: Currency }
+class InventoryItem { +id: UUID +productId: UUID +quantityOnHand: int +reservedQuantity: int }
+class StockMovement { +id: UUID +type: string +quantity: int +sourceRef: string +createdAt: DateTime }
+class Sale { +id: UUID +saleNumber: string +status: SaleStatus +subtotal: Decimal +discount: Decimal +total: Decimal +currency: Currency +createdAt: DateTime }
+class SaleItem { +id: UUID +quantity: int +unitPrice: Decimal +lineTotal: Decimal }
+class Payment { +id: UUID +reference: string +method: PaymentMethod +status: PaymentStatus +amount: Decimal +currency: Currency +exchangeRate: Decimal }
+class PaymentReversal { +id: UUID +originalPaymentId: UUID +amount: Decimal +reason: string +createdAt: DateTime }
+class CashAccount { +id: UUID +name: string +currency: Currency +balance: Decimal }
+class CashMovement { +id: UUID +type: string +amount: Decimal +currency: Currency +reference: string }
+class ExchangeRate { +id: UUID +baseCurrency: Currency +quoteCurrency: Currency +rate: Decimal +effectiveAt: DateTime }
+class FinancialTransaction { +id: UUID +provider: string +type: string +status: TransactionStatus +amount: Decimal +currency: Currency +fee: Decimal +providerReference: string }
+class Subscription { +id: UUID +serviceName: string +status: string +startAt: Date +expiresAt: Date +sellingPrice: Decimal +currency: Currency }
+class SimCard { +id: UUID +phoneNumber: string +iccid: string +provider: string +status: string }
+class WebsiteOrder { +id: UUID +orderNumber: string +status: string +total: Decimal +currency: Currency }
+class OrderItem { +id: UUID +quantity: int +unitPrice: Decimal }
+class JournalEntry { +id: UUID +entryNumber: string +status: string +postedAt: DateTime }
+class JournalLine { +id: UUID +debit: Decimal +credit: Decimal +currency: Currency }
+class OfflineOperation { +id: UUID +operationType: string +idempotencyKey: string +syncStatus: string +createdAt: DateTime }
+class AuditLog { +id: UUID +actorId: UUID +action: string +entityType: string +entityId: UUID +createdAt: DateTime }
+class TransferProvider { +id: string +name: string +coverageRule: CoverageRule +supportsSend: bool +supportsReceive: bool +enabled: bool }
+class ProviderFeeSchedule { +fixedFee: Money per currency +variableFeeBp: int +storeShareBp: int +receiveCommission: Money per currency +effectiveFrom: DateTime }
+class Country { +isoCode: char(2) +name: string +dialCode: string +payoutCurrency: string +active: bool }
+class CountryProviderOverride { +countryCode: char(2) +providerId: string +disabled: bool }
+class MoneyTransfer { +id: UUID +reference: string +idempotencyKey: string +type: TransferType +status: TransferStatus +amountMinor: bigint +feeMinor: bigint +commissionMinor: bigint +currency: Currency +usdRateSnapshot: Decimal +providerReference: string +completedAt: DateTime }
+class TransferStatusEvent { +id: UUID +fromStatus: TransferStatus +toStatus: TransferStatus +note: string +actorId: UUID +at: DateTime }
+class FxPair { +id: string +fromCurrency: FxCurrency +toCurrency: FxCurrency +quoteMode: multiply|divide +customerRate: Decimal(6) +referenceRate: Decimal(6) +enabled: bool }
+class FxRateChange { +id: UUID +pairId: string +oldRate: Decimal +newRate: Decimal +oldReference: Decimal +newReference: Decimal +actorId: UUID +at: DateTime }
+class FxTrade { +id: UUID +idempotencyKey: string +inMinor: bigint +outMinor: bigint +appliedRate: Decimal +referenceRate: Decimal +profitMinor: bigint +profitUsdMinor: bigint +status: Completed|Reversed }
+
+class Supplier { +id: UUID +name: string +phone: string +contact: string +address: string }
+class Device { +id: UUID +productId: UUID +imei1: char(15) <<unique>> +imei2: char(15) <<unique, nullable>> +storageGb: int +color: string +condition: string +purchaseDate: Date +costMinor: bigint +priceMinor: bigint +supplierWarrantyUntil: Date +status: DeviceStatus }
+class DeviceSale { +id: UUID +deviceId: UUID +customerId: UUID +saleId: UUID +date: Date +priceMinor: bigint +warrantyUntil: Date }
+class SupplierClaim { +id: UUID +type: ClaimType +issue: string +openedDate: Date +status: ClaimStatus +refundMinor: bigint +replacementDeviceId: UUID }
+class Repair { +id: UUID +productName: string +imei: string +issue: string +technician: string +costMinor: bigint +chargeMinor: bigint +receivedDate: Date +expectedHandover: Date +handedOverDate: Date +status: RepairStatus }
+class DeviceEvent { +id: UUID +date: Date +event: string +actorId: UUID }
+class StockPurchase { +id: UUID +productId: UUID +supplierId: UUID +qty: int +unitCostMinor: bigint +totalMinor: bigint +date: Date +warrantyUntil: Date +paidCash: bool }
+class SimOperation { +id: UUID +kind: SimKind +network: Network +number: string +months: int +days: int +creditMinor: bigint +costMinor: bigint +priceMinor: bigint +date: Date +validUntil: Date +status: Done|Cancelled }
+class Subscription { +id: UUID +service: string +unit: SubUnit +quantity: int +costMinor: bigint +priceMinor: bigint +startDate: Date +endDate: Date +renewedFromId: UUID +status: Active|Cancelled }
+class BillPayment { +id: UUID +type: BillType +company: string +account: string +currency: Currency +amountMinor: bigint +feeMinor: bigint +providerReference: string +status: BillStatus +closedDate: Date }
+class Expense { +id: UUID +category: string +amountMinor: bigint +currency: Currency +note: string +date: Date }
+enum DeviceStatus { InStock Sold WithSupplier Returned Exchanged }
+enum ClaimType { Exchange Refund Repair }
+enum ClaimStatus { Open Exchanged Refunded Repaired Rejected }
+enum RepairStatus { Received Repairing Ready HandedOver Cancelled }
+enum SimKind { Validity Credit SimSale }
+enum Network { Alfa Touch }
+enum SubUnit { Months Tokens }
+enum BillType { Electricity Generator Internet Water Phone Mobile Other }
+enum BillStatus { Pending Paid Cancelled }
+enum Currency { USD LBP }
+enum SaleStatus { Draft Completed Refunded Cancelled PendingSync }
+enum PaymentStatus { PendingVerification Completed Failed Refunded Reversed }
+enum PaymentMethod { Cash Card BankTransfer Mixed }
+enum TransactionStatus { Pending Processing Completed Failed Reversed }
+enum TransferType { Send Receive }
+enum TransferStatus { Pending Submitted OnHold Completed Failed Cancelled Refunded }
+enum FxCurrency { USD LBP AUD EUR SAR USDT }
+enum UserStatus { Active Disabled }
+
+User "*" -- "*" Role
+Role "*" -- "*" Permission
+Customer "1" -- "0..*" Sale
+User "1" -- "0..*" Sale : cashier
+Sale "1" *-- "1..*" SaleItem
+SaleItem "*" --> "1" Product
+Product "1" -- "1" InventoryItem
+InventoryItem "1" -- "0..*" StockMovement
+Sale "1" -- "1..*" Payment
+Payment "1" -- "0..*" PaymentReversal
+CashAccount "1" -- "0..*" CashMovement
+Payment "0..*" --> "0..1" CashMovement
+ExchangeRate "1" <-- "0..*" Payment : applied rate
+Supplier "1" -- "0..*" StockPurchase
+StockPurchase "*" --> "1" Product
+Customer "0..1" -- "0..*" SimOperation
+Customer "0..1" -- "0..*" Subscription
+Customer "0..1" -- "0..*" BillPayment
+Subscription "0..1" --> "0..1" Subscription : renewedFrom
+SimOperation "0..*" --> "0..1" CashMovement
+BillPayment "0..*" --> "0..2" CashMovement
+Expense "1" --> "1" CashMovement
+Customer "1" -- "0..*" FinancialTransaction
+Customer "1" -- "0..*" Subscription
+Customer "1" -- "0..*" SimCard
+Customer "1" -- "0..*" WebsiteOrder
+WebsiteOrder "1" *-- "1..*" OrderItem
+OrderItem "*" --> "1" Product
+JournalEntry "1" *-- "2..*" JournalLine
+Payment "0..*" --> "0..1" JournalEntry
+FinancialTransaction "0..*" --> "0..1" JournalEntry
+User "1" -- "0..*" AuditLog
+User "1" -- "0..*" OfflineOperation
+OfflineOperation ..> Sale : may create after sync
+TransferProvider "1" *-- "1..*" ProviderFeeSchedule
+TransferProvider "1" -- "0..*" MoneyTransfer
+Country "1" -- "0..*" MoneyTransfer : destination / origin
+Country "1" -- "0..*" CountryProviderOverride
+TransferProvider "1" -- "0..*" CountryProviderOverride
+MoneyTransfer "1" *-- "1..*" TransferStatusEvent
+Customer "1" -- "0..*" MoneyTransfer
+MoneyTransfer "0..*" --> "0..*" CashMovement
+FxPair "1" -- "0..*" FxRateChange
+FxPair "1" -- "0..*" FxTrade
+FxTrade "1" --> "2" CashMovement : in + out
+FxTrade "0..*" --> "0..1" JournalEntry
+
+Product "1" -- "0..*" Device : serialized
+Supplier "1" -- "0..*" Device : bought from
+Device "1" -- "0..1" DeviceSale
+Customer "1" -- "0..*" DeviceSale
+DeviceSale "0..1" --> "1" Sale
+Device "1" *-- "1..*" DeviceEvent
+Supplier "1" -- "0..*" SupplierClaim
+Device "1" -- "0..*" SupplierClaim
+SupplierClaim "0..1" --> "0..1" Device : replacement
+Customer "1" -- "0..*" Repair
+Repair "0..*" --> "0..1" Device : by IMEI
+
+note right of Payment
+Store amount and currency as entered.
+Persist the applied exchange rate snapshot.
+Never recompute historical payments
+using the latest rate.
+end note
+note right of MoneyTransfer
+Completed only with a provider confirmation
+reference. Send collects cash on creation; receive
+pays out on completion. Refunds/cancellations
+return cash and remove commission from profit.
+Status changes are append-only events.
+end note
+note right of Device
+Catalog stock of a serialized product =
+count of devices InStock. IMEI validated
+(15 digits + Luhn) and unique.
+end note
+note bottom of JournalEntry
+Posted entries must balance per accounting policy.
+Corrections use reversal entries, not deletion.
+end note
+@enduml
