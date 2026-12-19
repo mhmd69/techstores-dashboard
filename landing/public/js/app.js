@@ -1,0 +1,948 @@
+// Wallycell landing page. Plain ES modules, no framework.
+// All text from the API is put in with textContent (never innerHTML).
+
+import { API_BASE } from './config.js';
+import { createApi, ApiError } from './api.js';
+import { t, categoryLabel, cartCountLabel, LANGS } from './i18n.js';
+import { formatMoney, multiply } from './money.js';
+import * as Cart from './cart.js';
+import * as Order from './order.js';
+import * as Content from './content.js';
+
+const api = createApi({ base: API_BASE, storage: safeStorage('session') });
+
+const S = {
+  lang: 'en',
+  langs: LANGS.slice(),
+  profile: null,
+  content: Content.indexContent(null),
+  cart: Cart.load(safeStorage('local') || memoryStorage()),
+  categories: new Set(),
+  busy: false,
+  waitUntil: 0,
+  renderToken: 0,
+};
+
+// ---------- small helpers ----------
+
+function memoryStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+}
+function safeStorage(kind) {
+  try {
+    const s = kind === 'local' ? window.localStorage : window.sessionStorage;
+    const probe = '__w';
+    s.setItem(probe, '1');
+    s.removeItem(probe);
+    return s;
+  } catch {
+    return null;
+  }
+}
+const local = safeStorage('local') || memoryStorage();
+const session = safeStorage('session') || memoryStorage();
+
+const L = (key, vars) => t(S.lang, key, vars);
+
+// h('a', { class: 'x', href: '/', on: { click } }, 'text', child)
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+      else if (k === 'dataset') Object.assign(el.dataset, v);
+      else if (k in el && typeof v !== 'string') el[k] = v;
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+  }
+  append(el, kids);
+  return el;
+}
+function append(el, kids) {
+  for (const k of kids.flat(Infinity)) {
+    if (k === null || k === undefined || k === false) continue;
+    el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+  return el;
+}
+// Numbers, prices and phone numbers stay left to right inside Arabic text.
+const bdi = (text, cls) => h('bdi', { class: cls, dir: 'ltr' }, text);
+const money = (m, cls) => bdi(formatMoney(m, S.lang), cls || 'price');
+
+function svg(tag, attrs, ...kids) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  for (const k of kids) el.append(k);
+  return el;
+}
+const ICONS = {
+  cart: 'M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 20.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  phone: 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2ZM11 18.5h2',
+  headphones: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1v-5Zm16 0h-3v6h2a1 1 0 0 0 1-1v-5Z',
+  plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8Zm6 9v4',
+  tablet: 'M6 2.5h12a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2ZM11 18.5h2',
+  watch: 'M9 2h6l1 4H8l1-4Zm0 20h6l1-4H8l1 4ZM7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z',
+  box: 'M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Zm0 0L12 12m0 0 8.5-4.5M12 12v9',
+  search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm9 16-4-4',
+  pin: 'M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  clock: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm0 4.5V12l3 2',
+  call: 'M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z',
+  chat: 'M4 12a8 8 0 1 1 3.3 6.5L4 20l1.3-3.6A8 8 0 0 1 4 12Z',
+  check: 'M5 12.5 10 17.5 19.5 7',
+  back: 'M15 5l-7 7 7 7',
+  globe: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm-9 9h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z',
+};
+function icon(name, cls = 'ico') {
+  return svg('svg', { viewBox: '0 0 24 24', class: cls, 'aria-hidden': 'true', focusable: 'false' },
+    svg('path', { d: ICONS[name] || ICONS.box, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+}
+
+function productName(p) {
+  return S.lang === 'ar' && p.nameAr ? p.nameAr : p.name;
+}
+// nameAr is Arabic: right to left. `name` can be in any script: let the browser decide.
+const nameDir = (p) => (S.lang === 'ar' && p.nameAr ? 'rtl' : 'auto');
+const nameEl = (tag, p, cls) => h(tag, { class: cls, dir: nameDir(p) }, productName(p));
+
+function artFor(category) {
+  const c = String(category || '').toLowerCase();
+  if (/phone|mobile|used/.test(c)) return 'phone';
+  if (/head|audio|ear|speaker/.test(c)) return 'headphones';
+  if (/charg|cable|power|adapter/.test(c)) return 'plug';
+  if (/tablet|ipad/.test(c)) return 'tablet';
+  if (/watch/.test(c)) return 'watch';
+  return 'box';
+}
+function hue(id) {
+  let x = 0;
+  for (const ch of String(id)) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
+  return x % 6;
+}
+// Product images are planned in the API but not there yet: a plain drawing stands in.
+function productArt(p, big) {
+  return h('div', { class: `art tone${hue(p.id)}${big ? ' big' : ''}`, role: 'img', 'aria-label': L('product.noImage') }, icon(artFor(p.category), 'art-ico'));
+}
+
+let toastTimer = 0;
+function toast(text, linkText, href) {
+  const el = document.getElementById('toast');
+  el.replaceChildren(h('span', null, text), linkText ? h('a', { href, class: 'toast-link' }, linkText) : null);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function storeName() {
+  return (S.profile && S.profile.name) || L('site.fallbackName');
+}
+function setTitle(text) {
+  document.title = text ? `${text} · ${storeName()}` : storeName();
+}
+
+function waDigits(n) {
+  return String(n || '').replace(/\D/g, '');
+}
+function telHref(n) {
+  return 'tel:' + String(n || '').replace(/[^0-9+]/g, '');
+}
+
+// ---------- routing ----------
+
+function navigate(path, { replace = false } = {}) {
+  if (replace) history.replaceState(null, '', path);
+  else history.pushState(null, '', path);
+  route({ focus: true, scroll: true });
+}
+
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || a.target || a.hasAttribute('download')) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || !/^\/(products|cart|checkout|order|p\/|$)/.test(url.pathname)) return;
+  if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+  e.preventDefault();
+  closeMenu();
+  navigate(url.pathname + url.search);
+});
+window.addEventListener('popstate', () => route({ focus: true, scroll: false }));
+
+function matchRoute(path) {
+  let m;
+  if (path === '/' || path === '/index.html') return { name: 'home' };
+  if (path === '/products' || path === '/products/') return { name: 'products' };
+  if ((m = /^\/products\/([^/]{1,64})\/?$/.exec(path))) return { name: 'product', id: safeDecode(m[1]) };
+  if (path === '/cart') return { name: 'cart' };
+  if (path === '/checkout') return { name: 'checkout' };
+  if (path === '/order/confirmed') return { name: 'done' };
+  if ((m = /^\/p\/([A-Za-z0-9_-]{1,64})\/?$/.exec(path))) return { name: 'page', page: m[1] };
+  return { name: 'notfound' };
+}
+function safeDecode(s) {
+  try { return decodeURIComponent(s); } catch { return s; }
+}
+
+const PAGES = { home: renderHome, products: renderProducts, product: renderProduct, cart: renderCart, checkout: renderCheckout, done: renderDone, page: renderContentPage, notfound: renderNotFound };
+
+async function route({ focus = false, scroll = false } = {}) {
+  const token = ++S.renderToken;
+  const r = matchRoute(location.pathname);
+  renderHeader(r.name);
+  const main = document.getElementById('main');
+  if (scroll) window.scrollTo(0, 0);
+  try {
+    await PAGES[r.name](main, r, () => token === S.renderToken);
+  } catch (err) {
+    if (token !== S.renderToken) return;
+    console.error(err);
+    main.replaceChildren(h('div', { class: 'wrap' }, errorBox(err, () => route())));
+  }
+  if (focus && token === S.renderToken) {
+    const h1 = main.querySelector('h1');
+    if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+  }
+}
+
+// ---------- header and footer ----------
+
+function closeMenu() {
+  const top = document.getElementById('top');
+  top.classList.remove('menu-open');
+  const b = top.querySelector('.menu-btn');
+  if (b) b.setAttribute('aria-expanded', 'false');
+}
+
+function renderHeader(current) {
+  const top = document.getElementById('top');
+  const logo = S.profile && api.resolve(S.profile.logoUrl);
+  const pages = Content.contentPages(S.content);
+  const navLink = (href, label, active, fallback) =>
+    h('a', { href, class: 'nav-link' + (active ? ' active' : ''), 'aria-current': active ? 'page' : null, lang: fallback ? 'en' : null, dir: fallback ? 'ltr' : null }, label);
+  const count = Cart.count(S.cart);
+  const other = S.langs.find((x) => x !== S.lang);
+
+  const menuBtn = h('button', { class: 'menu-btn icon-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'nav', 'aria-label': L('nav.menu'),
+    on: { click: (e) => { const open = top.classList.toggle('menu-open'); e.currentTarget.setAttribute('aria-expanded', String(open)); } } }, icon('menu'));
+
+  top.replaceChildren(h('div', { class: 'wrap top-row' },
+    h('a', { class: 'brand', href: '/' },
+      logo ? h('img', { class: 'brand-logo', src: logo, alt: '', width: 36, height: 36, decoding: 'async' }) : h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, storeName().trim().charAt(0).toUpperCase()),
+      h('span', { class: 'brand-name', dir: 'auto' }, storeName())),
+    h('nav', { id: 'nav', class: 'nav', 'aria-label': L('nav.menu') },
+      navLink('/', L('nav.home'), current === 'home'),
+      navLink('/products', L('nav.products'), current === 'products' || current === 'product'),
+      pages.slice(0, 4).map((p) => {
+        const title = Content.pageTitle(S.content, p, S.lang);
+        return navLink('/p/' + p, title.text, location.pathname === '/p/' + p, title.fallback);
+      })),
+    h('div', { class: 'top-actions' },
+      other ? h('button', { class: 'lang-btn', type: 'button', lang: other, 'aria-label': L('lang.switchLabel'), on: { click: () => setLang(other) } }, icon('globe'), h('span', null, L('lang.switch'))) : null,
+      h('a', { class: 'cart-btn' + (current === 'cart' ? ' active' : ''), href: '/cart', 'aria-label': cartCountLabel(S.lang, count) },
+        icon('cart'), count ? h('span', { class: 'badge', 'aria-hidden': 'true' }, bdi(String(count))) : null),
+      menuBtn)));
+}
+
+function updateCartBadge() {
+  renderHeader(matchRoute(location.pathname).name);
+}
+
+function storeCard() {
+  const p = S.profile;
+  if (!p) return null;
+  const rows = [];
+  if (p.address) rows.push(h('li', null, icon('pin'), h('div', null, h('span', { class: 'k' }, L('store.address')), h('span', { class: 'v pre', dir: 'auto' }, p.address))));
+  if (p.hours) rows.push(h('li', null, icon('clock'), h('div', null, h('span', { class: 'k' }, L('store.hours')), h('span', { class: 'v pre', dir: 'auto' }, p.hours))));
+  if (p.phone) rows.push(h('li', null, icon('call'), h('div', null, h('span', { class: 'k' }, L('store.phone')), h('a', { class: 'v', href: telHref(p.phone) }, bdi(p.phone)))));
+  if (p.whatsapp) rows.push(h('li', null, icon('chat'), h('div', null, h('span', { class: 'k' }, L('store.whatsapp')), h('a', { class: 'v', href: 'https://wa.me/' + waDigits(p.whatsapp), rel: 'noopener', target: '_blank' }, bdi(p.whatsapp)))));
+  if (!rows.length) return null;
+  return h('ul', { class: 'store-list' }, rows);
+}
+
+function renderFooter() {
+  const foot = document.getElementById('foot');
+  const pages = Content.contentPages(S.content);
+  const footerBlocks = Content.keysOf(S.content, 'footer').map((k) => renderBlock('footer', k)).filter(Boolean);
+  foot.replaceChildren(h('div', { class: 'wrap foot-grid' },
+    h('div', null, h('p', { class: 'foot-name', dir: 'auto' }, storeName()), storeCard(), footerBlocks.length ? h('div', { class: 'foot-blocks' }, footerBlocks) : null),
+    pages.length ? h('nav', { 'aria-label': L('footer.pages') }, h('p', { class: 'foot-h' }, L('footer.pages')),
+      h('ul', { class: 'foot-links' }, pages.map((p) => {
+        const title = Content.pageTitle(S.content, p, S.lang);
+        return h('li', null, h('a', { href: '/p/' + p, lang: title.fallback ? 'en' : null, dir: title.fallback ? 'ltr' : null }, title.text));
+      }))) : null,
+    h('p', { class: 'foot-note' }, L('footer.rights'))));
+}
+
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  const skip = document.getElementById('skip');
+  if (skip) skip.textContent = L('nav.skip');
+}
+
+function setLang(lang) {
+  if (!S.langs.includes(lang)) return;
+  S.lang = lang;
+  local.setItem('wallycell.lang', lang);
+  applyLang();
+  renderFooter();
+  route({ focus: false });
+}
+
+// ---------- content blocks ----------
+
+// Direction comes from the block's language, not from its first letter
+// (an Arabic sentence may start with a Latin brand name).
+function blockAttrs(b) {
+  if (b.fallback) return { lang: 'en', dir: 'ltr' };
+  return { lang: b.locale, dir: b.locale === 'ar' ? 'rtl' : 'ltr' };
+}
+
+// Render one block. Keys ending in .label / .alt belong to their partner block.
+function renderBlock(page, key, { heading = 'h2' } = {}) {
+  if (/\.(label|alt)$/.test(key) && Content.pick(S.content, page, key.replace(/\.(label|alt)$/, ''), S.lang)) return null;
+  const b = Content.pick(S.content, page, key, S.lang);
+  if (!b) return null;
+  const a = blockAttrs(b);
+  const last = key.slice(key.lastIndexOf('.') + 1);
+  if (b.type === 'text') {
+    if (!b.value.trim()) return null;
+    if (last === 'title' || key === 'title') return h(heading, { ...a, class: 'block-title' }, b.value);
+    if (last === 'subtitle' || last === 'lead') return h('p', { ...a, class: 'lead pre' }, b.value);
+    return h('p', { ...a, class: 'block-text pre' }, b.value);
+  }
+  if (b.type === 'list') {
+    return h('ul', { ...a, class: 'block-list' }, b.value.map((x) => h('li', null, x)));
+  }
+  if (b.type === 'image') {
+    const src = api.resolve(b.value);
+    if (!src) return null;
+    const alt = Content.pick(S.content, page, key + '.alt', S.lang);
+    return h('img', { class: 'block-img', src, alt: alt && alt.type === 'text' ? alt.value : '', loading: 'lazy', decoding: 'async' });
+  }
+  if (b.type === 'link') {
+    const href = Content.safeHref(b.value);
+    if (!href) return null;
+    const label = Content.pick(S.content, page, key + '.label', S.lang);
+    const external = /^https?:/i.test(href) && !href.startsWith(location.origin);
+    const text = label && label.type === 'text' ? label.value : b.value;
+    return h('p', { class: 'block-link' }, h('a', { href, class: 'btn ghost', ...(label ? blockAttrs(label) : { dir: 'ltr' }), rel: external ? 'noopener' : null, target: external ? '_blank' : null }, text));
+  }
+  return null;
+}
+
+function renderSections(page, { skip = [] } = {}) {
+  return Content.sections(S.content, page)
+    .filter((s) => !skip.includes(s.name))
+    .map((s) => {
+      const parts = s.keys.map((k) => renderBlock(page, k)).filter(Boolean);
+      return parts.length ? h('section', { class: 'block wrap', dataset: { section: s.name } }, parts) : null;
+    })
+    .filter(Boolean);
+}
+
+// ---------- error and loading states ----------
+
+function errorText(err) {
+  if (!(err instanceof ApiError)) return L('err.generic');
+  if (err.code === 'network') return L('err.network');
+  if (err.code === 'rate_limited') return L('err.rate_limited', { n: err.retryAfter || 30 });
+  if (err.status >= 500) return L('err.server');
+  return L('err.generic');
+}
+
+// An error with a retry button. On 429 it counts down Retry-After and retries by itself.
+function errorBox(err, retry) {
+  const msg = h('p', null, errorText(err));
+  const btn = h('button', { class: 'btn', type: 'button', on: { click: retry } }, L('state.retry'));
+  const box = h('div', { class: 'notice error', role: 'alert' }, msg, btn);
+  if (err instanceof ApiError && err.status === 429) {
+    let n = err.retryAfter || 30;
+    btn.disabled = true;
+    const tick = () => {
+      if (!box.isConnected) return;
+      if (n <= 0) { retry(); return; }
+      msg.textContent = L('state.waitRetry', { n });
+      n -= 1;
+      setTimeout(tick, 1000);
+    };
+    tick();
+  }
+  return box;
+}
+
+const loadingLine = (text) => h('p', { class: 'loading-line', role: 'status' }, text || L('state.loading'));
+
+// ---------- product pieces ----------
+
+function stockBadge(p) {
+  return p.inStock
+    ? h('span', { class: 'stock in' }, L('product.inStock'))
+    : h('span', { class: 'stock out' }, L('product.outOfStock'));
+}
+
+function blockerText(why, product) {
+  if (why === 'currency_mismatch') return L('product.otherCurrency', { cur: S.cart.currency, other: product.price.currency });
+  if (why === 'max_qty') return L('product.maxQty');
+  if (why === 'max_lines') return L('product.maxLines');
+  if (why === 'out_of_stock') return L('product.outOfStock');
+  return L('err.generic');
+}
+
+function addToCart(product, qty = 1) {
+  const { cart, error } = Cart.add(S.cart, product, qty);
+  if (error) return error;
+  S.cart = cart;
+  Cart.save(local, S.cart);
+  updateCartBadge();
+  toast(L('product.added'), L('product.viewCart'), '/cart');
+  return null;
+}
+
+function productCard(p) {
+  rememberCategory(p.category);
+  const href = '/products/' + encodeURIComponent(p.id);
+  const why = Cart.addBlocker(S.cart, p, 1);
+  const addBtn = h('button', { class: 'btn small', type: 'button', disabled: !p.inStock,
+    on: { click: () => { const e = addToCart(p); if (e) toast(blockerText(e, p), e === 'currency_mismatch' ? L('product.viewCart') : null, '/cart'); } } }, L('product.add'));
+  if (why === 'currency_mismatch') addBtn.title = blockerText(why, p);
+  return h('li', { class: 'card' + (p.inStock ? '' : ' is-out') },
+    h('a', { class: 'card-link', href }, productArt(p),
+      h('div', { class: 'card-body' },
+        p.category ? h('span', { class: 'card-cat' }, categoryLabel(S.lang, p.category)) : null,
+        nameEl('h3', p, 'card-name'))),
+    h('div', { class: 'card-foot' }, h('div', { class: 'card-meta' }, money(p.price), stockBadge(p)), addBtn));
+}
+
+function rememberCategory(c) {
+  if (c && S.categories.size < 40) S.categories.add(c);
+}
+
+// ---------- pages ----------
+
+async function renderHome(main, r, alive) {
+  setTitle('');
+  const hero = Content.pick(S.content, 'home', 'hero.title', S.lang);
+  const heroBits = Content.keysOf(S.content, 'home').filter((k) => k.startsWith('hero.') && k !== 'hero.title').map((k) => renderBlock('home', k)).filter(Boolean);
+  const grid = h('ul', { class: 'grid' });
+  const featured = h('section', { class: 'wrap featured' },
+    h('div', { class: 'sec-head' }, h('h2', null, L('home.featured')), h('a', { href: '/products', class: 'more' }, L('home.seeAll'))),
+    grid);
+  const card = storeCard();
+  main.replaceChildren(
+    h('section', { class: 'hero' }, h('div', { class: 'wrap hero-in' },
+      h('div', { class: 'hero-text' },
+        hero ? h('h1', blockAttrs(hero), hero.value) : h('h1', { dir: 'auto' }, storeName()),
+        hero ? null : h('p', { class: 'lead' }, L('home.title')),
+        heroBits,
+        h('p', { class: 'hero-cta' }, h('a', { class: 'btn primary', href: '/products' }, L('home.seeAll')))),
+      h('div', { class: 'hero-art', 'aria-hidden': 'true' }, h('div', { class: 'hero-phone' }, icon('phone', 'hero-ico'))))),
+    ...renderSections('home', { skip: ['hero'] }),
+    featured,
+    card ? h('section', { class: 'wrap visit' }, h('h2', null, L('home.visit')), card) : null);
+
+  grid.replaceChildren(h('li', { class: 'grid-msg' }, loadingLine(L('products.loading'))));
+  try {
+    const data = await api.products({ limit: 8 });
+    if (!alive()) return;
+    const items = (data.items || []).filter(validProduct);
+    if (!items.length) grid.replaceChildren(h('li', { class: 'grid-msg' }, h('p', null, L('products.empty'))));
+    else grid.replaceChildren(...items.map(productCard));
+  } catch (err) {
+    if (!alive()) return;
+    grid.replaceChildren(h('li', { class: 'grid-msg' }, errorBox(err, () => route())));
+  }
+}
+
+function validProduct(p) {
+  return p && typeof p.id === 'string' && typeof p.name === 'string' && p.price && Number.isSafeInteger(p.price.amount) && (p.price.currency === 'USD' || p.price.currency === 'LBP');
+}
+
+async function renderProducts(main, r, alive) {
+  setTitle(L('products.title'));
+  const params = new URLSearchParams(location.search);
+  const state = { q: (params.get('q') || '').slice(0, 100), category: (params.get('category') || '').slice(0, 100), cursor: null, items: [], done: false, loading: false };
+
+  const input = h('input', { type: 'search', id: 'q', name: 'q', value: state.q, placeholder: L('products.searchPlaceholder'), autocomplete: 'off', maxlength: 100, enterkeyhint: 'search' });
+  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': L('products.categories') });
+  const grid = h('ul', { class: 'grid' });
+  const status = h('div', { class: 'list-status', 'aria-live': 'polite' });
+  const moreBtn = h('button', { class: 'btn ghost', type: 'button', hidden: true, on: { click: () => load(false) } }, L('products.loadMore'));
+
+  function syncUrl() {
+    const q = new URLSearchParams();
+    if (state.q) q.set('q', state.q);
+    if (state.category) q.set('category', state.category);
+    const s = q.toString();
+    history.replaceState(null, '', '/products' + (s ? '?' + s : ''));
+  }
+
+  function drawChips() {
+    const all = [...S.categories].sort();
+    if (state.category && !all.includes(state.category)) all.push(state.category);
+    if (!all.length) { chips.replaceChildren(); return; }
+    const chip = (value, label) => h('button', { type: 'button', class: 'chip' + (state.category === value ? ' on' : ''), 'aria-pressed': String(state.category === value),
+      on: { click: () => { state.category = value; syncUrl(); drawChips(); load(true); } } }, label);
+    chips.replaceChildren(chip('', L('products.allCategories')), ...all.map((c) => chip(c, categoryLabel(S.lang, c))));
+  }
+
+  let seq = 0;
+  async function load(reset) {
+    const my = ++seq;
+    if (reset) { state.cursor = null; state.items = []; state.done = false; grid.replaceChildren(); }
+    state.loading = true;
+    moreBtn.hidden = true;
+    status.replaceChildren(loadingLine(L('products.loading')));
+    try {
+      const data = await api.products({ search: state.q || undefined, category: state.category || undefined, limit: 24, cursor: state.cursor || undefined });
+      if (my !== seq || !alive()) return;
+      const items = (data.items || []).filter(validProduct).filter((p) => !state.items.some((x) => x.id === p.id));
+      state.items.push(...items);
+      grid.append(...items.map(productCard));
+      state.cursor = data.nextCursor || null;
+      state.done = !state.cursor;
+      moreBtn.hidden = state.done;
+      if (!state.items.length) status.replaceChildren(h('p', { class: 'empty' }, state.q ? L('products.noneFor', { q: state.q }) : (state.category ? L('products.none') : L('products.empty'))));
+      else status.replaceChildren(state.done && state.items.length > 24 ? h('p', { class: 'muted' }, L('products.endOfList')) : '');
+      drawChips();
+    } catch (err) {
+      if (my !== seq || !alive()) return;
+      if (err instanceof ApiError && err.code === 'invalid_cursor') { load(true); return; }
+      status.replaceChildren(errorBox(err, () => load(reset || !state.items.length)));
+    } finally {
+      if (my === seq) state.loading = false;
+    }
+  }
+
+  let debounce = 0;
+  input.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      const v = input.value.trim().slice(0, 100);
+      if (v === state.q) return;
+      state.q = v;
+      syncUrl();
+      load(true);
+    }, 350);
+  });
+
+  main.replaceChildren(h('div', { class: 'wrap page' },
+    h('h1', null, L('products.title')),
+    h('form', { class: 'search', role: 'search', on: { submit: (e) => { e.preventDefault(); clearTimeout(debounce); state.q = input.value.trim().slice(0, 100); syncUrl(); load(true); } } },
+      h('label', { for: 'q', class: 'sr-only' }, L('products.search')), icon('search', 'search-ico'), input),
+    chips, grid, status, h('div', { class: 'more-row' }, moreBtn)));
+  drawChips();
+  await load(true);
+}
+
+async function renderProduct(main, r, alive) {
+  main.replaceChildren(h('div', { class: 'wrap page' }, loadingLine()));
+  let p;
+  try {
+    p = await api.product(r.id);
+  } catch (err) {
+    if (!alive()) return;
+    if (err instanceof ApiError && err.status === 404) {
+      setTitle(L('product.notFound'));
+      main.replaceChildren(h('div', { class: 'wrap page narrow' }, h('h1', null, L('product.notFound')), h('p', null, h('a', { class: 'btn', href: '/products' }, L('product.back')))));
+      return;
+    }
+    main.replaceChildren(h('div', { class: 'wrap page' }, errorBox(err, () => route())));
+    return;
+  }
+  if (!alive()) return;
+  if (!validProduct(p)) throw new Error('Bad product');
+  rememberCategory(p.category);
+  setTitle(productName(p));
+
+  const qty = h('input', { type: 'number', id: 'qty', min: 1, max: Cart.MAX_QTY, step: 1, value: 1, inputmode: 'numeric' });
+  const note = h('p', { class: 'add-note', role: 'status' });
+  const inCart = S.cart.lines.find((l) => l.id === p.id);
+  const why = Cart.addBlocker(S.cart, p, 1);
+  const add = h('button', { class: 'btn primary', type: 'button', disabled: !p.inStock || why === 'currency_mismatch', on: { click: () => {
+    const n = Math.max(1, Math.min(Cart.MAX_QTY, Math.trunc(Number(qty.value)) || 1));
+    qty.value = String(n);
+    const e = addToCart(p, n);
+    note.className = 'add-note' + (e ? ' warn' : ' ok');
+    note.replaceChildren(e ? blockerText(e, p) : L('product.added'), ' ', h('a', { href: '/cart' }, L('product.viewCart')));
+  } } }, L('product.add'));
+  if (why === 'currency_mismatch') note.replaceChildren(h('span', { class: 'warn-text' }, blockerText(why, p)), ' ', h('a', { href: '/cart' }, L('product.viewCart')));
+  else if (inCart) note.replaceChildren(h('a', { href: '/cart' }, L('product.viewCart')));
+
+  main.replaceChildren(h('div', { class: 'wrap page' },
+    h('p', { class: 'crumb' }, h('a', { href: '/products' }, icon('back', 'ico flip'), L('product.back'))),
+    h('article', { class: 'detail' },
+      productArt(p, true),
+      h('div', { class: 'detail-info' },
+        p.category ? h('a', { class: 'card-cat', href: '/products?category=' + encodeURIComponent(p.category) }, categoryLabel(S.lang, p.category)) : null,
+        nameEl('h1', p),
+        S.lang === 'ar' && p.nameAr && p.name !== p.nameAr ? h('p', { class: 'alt-name', lang: 'en', dir: 'ltr' }, p.name) : null,
+        h('p', { class: 'detail-price' }, money(p.price, 'price big'), stockBadge(p)),
+        h('p', { class: 'muted small' }, L('product.priceNote')),
+        p.inStock ? h('div', { class: 'add-row' }, h('label', { for: 'qty' }, L('product.qty')), qty, add) : null,
+        note))));
+}
+
+async function renderCart(main, r, alive) {
+  setTitle(L('cart.title'));
+  const wrap = h('div', { class: 'wrap page' });
+  main.replaceChildren(wrap);
+  draw(false);
+  if (!S.cart.lines.length) return;
+
+  // Re-check every line against the live catalog (price and stock may have changed).
+  const status = wrap.querySelector('.cart-check');
+  const ids = S.cart.lines.map((l) => l.id);
+  const queue = ids.slice();
+  async function worker() {
+    while (queue.length) {
+      const id = queue.shift();
+      try {
+        const p = await api.product(id);
+        if (validProduct(p)) S.cart = Cart.refresh(S.cart, id, p);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) S.cart = Cart.refresh(S.cart, id, null);
+        // Other errors: keep the saved line; the server checks again at order time.
+      }
+    }
+  }
+  if (status) status.textContent = L('cart.checking');
+  await Promise.all([worker(), worker(), worker()]);
+  if (!alive()) return;
+  Cart.save(local, S.cart);
+  draw(true);
+
+  function draw(checked) {
+    const c = S.cart;
+    if (!c.lines.length) {
+      wrap.replaceChildren(h('h1', null, L('cart.title')), h('div', { class: 'empty-box' }, h('p', null, L('cart.empty')), h('a', { class: 'btn primary', href: '/products' }, L('cart.browse'))));
+      updateCartBadge();
+      return;
+    }
+    const problems = c.lines.map((l) => Cart.lineProblem(c, l));
+    const blocked = problems.some(Boolean);
+    const total = Cart.previewTotal({ ...c, lines: c.lines.filter((l, i) => !problems[i]) });
+    const change = (id, q) => { S.cart = Cart.setQty(S.cart, id, q); Cart.save(local, S.cart); updateCartBadge(); draw(checked); };
+    const drop = (id) => { S.cart = Cart.remove(S.cart, id); Cart.save(local, S.cart); updateCartBadge(); draw(checked); };
+
+    wrap.replaceChildren(
+      h('h1', null, L('cart.title')),
+      h('p', { class: 'muted' }, L('cart.currencyNote', { cur: c.currency })),
+      h('div', { class: 'cart-layout' },
+        h('ul', { class: 'lines' }, c.lines.map((l, i) => {
+          const p = { id: l.id, ...l.item };
+          const prob = problems[i];
+          const line = l.item.price ? multiply(l.item.price, l.qty) : null;
+          return h('li', { class: 'line' + (prob ? ' has-problem' : '') },
+            productArt(p),
+            h('div', { class: 'line-main' },
+              h('a', { href: '/products/' + encodeURIComponent(l.id), class: 'line-name', dir: nameDir(p) }, productName(p)),
+              h('div', { class: 'line-unit' }, l.item.price ? money(l.item.price) : null),
+              prob === 'gone' ? h('p', { class: 'line-warn' }, L('cart.unavailable'))
+                : prob === 'out_of_stock' ? h('p', { class: 'line-warn' }, L('cart.outOfStock'))
+                : prob ? h('p', { class: 'line-warn' }, L('err.generic'))
+                : l.priceChanged ? h('p', { class: 'line-info' }, L('cart.priceChanged')) : null),
+            h('div', { class: 'line-side' },
+              prob ? null : h('div', { class: 'stepper' },
+                h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.decrease'), disabled: l.qty <= 1, on: { click: () => change(l.id, l.qty - 1) } }, '−'),
+                h('output', { 'aria-live': 'polite' }, bdi(String(l.qty))),
+                h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.increase'), disabled: l.qty >= Cart.MAX_QTY, on: { click: () => change(l.id, l.qty + 1) } }, '+')),
+              line && !prob ? money(line, 'price line-total') : null,
+              h('button', { type: 'button', class: 'link-btn', 'aria-label': L('cart.removeItem', { name: productName(p) }), on: { click: () => drop(l.id) } }, L('cart.remove'))));
+        })),
+        h('aside', { class: 'summary' },
+          h('div', { class: 'sum-row' }, h('span', null, L('cart.previewTotal')), total ? money(total, 'price big') : null),
+          h('p', { class: 'muted small' }, L('cart.previewNote')),
+          blocked ? h('p', { class: 'line-warn', role: 'alert' }, L('cart.fixFirst')) : null,
+          checked ? null : h('p', { class: 'muted small cart-check', role: 'status' }, L('cart.checking')),
+          blocked ? h('span', { class: 'btn primary block disabled', 'aria-disabled': 'true' }, L('cart.checkout'))
+            : h('a', { class: 'btn primary block', href: '/checkout' }, L('cart.checkout')),
+          h('a', { class: 'btn ghost block', href: '/products' }, L('cart.browse')))));
+  }
+}
+
+const DRAFT = 'wallycell.checkout.draft.v1';
+
+async function renderCheckout(main) {
+  setTitle(L('checkout.title'));
+  const c = S.cart;
+  if (!c.lines.length || c.lines.some((l) => Cart.lineProblem(c, l))) { navigate('/cart', { replace: true }); return; }
+
+  let draft = {};
+  try { draft = JSON.parse(session.getItem(DRAFT) || '{}') || {}; } catch { draft = {}; }
+
+  const field = (id, labelKey, input, { optional, hint } = {}) =>
+    h('div', { class: 'field', dataset: { field: id } },
+      h('label', { for: id }, L(labelKey), optional ? h('span', { class: 'opt' }, ' (' + L('checkout.optional') + ')') : null),
+      input,
+      hint ? h('p', { class: 'hint', id: id + '-hint' }, hint) : null,
+      h('p', { class: 'field-err', id: id + '-err', role: 'alert' }));
+
+  const name = h('input', { id: 'name', name: 'name', type: 'text', autocomplete: 'name', required: true, maxlength: Order.LIMITS.name, value: draft.name || '' });
+  const phone = h('input', { id: 'phone', name: 'phone', type: 'tel', autocomplete: 'tel', inputmode: 'tel', dir: 'ltr', required: true, maxlength: Order.LIMITS.phone, value: draft.phone || '', 'aria-describedby': 'phone-hint' });
+  const address = h('textarea', { id: 'address', name: 'address', autocomplete: 'street-address', rows: 2, maxlength: Order.LIMITS.address, 'aria-describedby': 'address-hint' });
+  address.value = draft.address || '';
+  const notes = h('textarea', { id: 'notes', name: 'notes', rows: 3, maxlength: Order.LIMITS.notes });
+  notes.value = draft.notes || '';
+  // Honeypot: hidden from people (off screen, not focusable), filled only by bots.
+  const website = h('input', { type: 'text', name: 'website', id: 'website', tabindex: '-1', autocomplete: 'off', value: '' });
+  const trap = h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', { for: 'website' }, L('checkout.honeypot')), website);
+
+  const msg = h('div', { class: 'form-msg', role: 'alert', 'aria-live': 'assertive' });
+  const sendBtn = h('button', { class: 'btn primary block', type: 'submit' }, L('checkout.submit'));
+  const summary = h('aside', { class: 'summary' });
+  const form = h('form', { class: 'order-form', novalidate: true, on: { submit: onSubmit, input: onInput } },
+    msg,
+    field('name', 'checkout.name', name),
+    field('phone', 'checkout.phone', phone, { hint: L('checkout.phoneHint') }),
+    field('address', 'checkout.address', address, { optional: true, hint: L('checkout.addressHint') }),
+    field('notes', 'checkout.notes', notes, { optional: true }),
+    trap,
+    sendBtn);
+
+  function onInput(e) {
+    saveDraft();
+    const id = e.target && e.target.id;
+    if (!id || e.target.getAttribute('aria-invalid') !== 'true') return;
+    const errs = Order.validate({ name: name.value, phone: phone.value, address: address.value, notes: notes.value });
+    if (!errs[id]) { e.target.removeAttribute('aria-invalid'); const out = form.querySelector('#' + id + '-err'); if (out) out.textContent = ''; }
+  }
+
+  function saveDraft() {
+    try { session.setItem(DRAFT, JSON.stringify({ name: name.value, phone: phone.value, address: address.value, notes: notes.value })); } catch { /* ignore */ }
+  }
+
+  function drawSummary() {
+    const cart = S.cart;
+    const total = Cart.previewTotal(cart);
+    summary.replaceChildren(
+      h('h2', null, L('checkout.summary')),
+      h('ul', { class: 'mini-lines' }, cart.lines.map((l) => h('li', null,
+        h('span', { dir: nameDir(l.item) }, productName({ id: l.id, ...l.item })), ' ', bdi('× ' + l.qty, 'qty'),
+        l.item.price ? money(multiply(l.item.price, l.qty)) : null))),
+      h('div', { class: 'sum-row' }, h('span', null, L('cart.previewTotal')), total ? money(total, 'price big') : null),
+      h('p', { class: 'muted small' }, L('cart.previewNote')),
+      h('a', { href: '/cart', class: 'link-btn' }, L('checkout.backToCart')));
+  }
+
+  function showErrors(errors) {
+    for (const id of ['name', 'phone', 'address', 'notes']) {
+      const el = form.querySelector('#' + id);
+      const out = form.querySelector('#' + id + '-err');
+      if (errors[id]) {
+        out.textContent = L(errors[id]);
+        el.setAttribute('aria-invalid', 'true');
+        el.setAttribute('aria-describedby', [id + '-err', el.id === 'phone' ? 'phone-hint' : null, el.id === 'address' ? 'address-hint' : null].filter(Boolean).join(' '));
+      } else {
+        out.textContent = '';
+        el.removeAttribute('aria-invalid');
+      }
+    }
+  }
+
+  function setBusy(on, text) {
+    S.busy = on;
+    sendBtn.disabled = on || Date.now() < S.waitUntil;
+    sendBtn.textContent = on ? text || L('checkout.sending') : L('checkout.submit');
+    form.setAttribute('aria-busy', String(on));
+  }
+
+  function startWait(seconds) {
+    const n0 = Math.max(1, seconds || 30);
+    S.waitUntil = Date.now() + n0 * 1000;
+    sendBtn.disabled = true;
+    const tick = () => {
+      if (!form.isConnected) return;
+      const left = Math.ceil((S.waitUntil - Date.now()) / 1000);
+      if (left <= 0) {
+        msg.replaceChildren(h('p', { class: 'notice ok' }, L('checkout.waitDone')));
+        sendBtn.disabled = S.busy;
+        return;
+      }
+      msg.replaceChildren(h('p', { class: 'notice warn' }, L('checkout.wait', { n: left })));
+      setTimeout(tick, 1000);
+    };
+    tick();
+  }
+
+  function removeLine(productId, key) {
+    const line = S.cart.lines.find((l) => l.id === productId);
+    const label = line ? productName({ id: line.id, ...line.item }) : null;
+    if (line) {
+      S.cart = Cart.remove(S.cart, productId);
+      Cart.save(local, S.cart);
+      updateCartBadge();
+      drawSummary();
+    }
+    return label ? L('err.' + key, { name: label }) : L('err.' + key + '_generic');
+  }
+
+  function handleError(err) {
+    const code = err instanceof ApiError ? err.code : 'generic';
+    const pid = err && err.details && typeof err.details.productId === 'string' ? err.details.productId : null;
+    let text;
+    switch (code) {
+      case 'out_of_stock':
+        text = removeLine(pid, 'out_of_stock'); break;
+      case 'unknown_product':
+      case 'not_found':
+        text = removeLine(pid, 'unknown_product'); break;
+      case 'unpriced_product':
+        text = removeLine(pid, 'unpriced_product'); break;
+      case 'currency_mismatch':
+        text = L('err.currency_mismatch'); break;
+      case 'invalid_phone':
+        showErrors({ phone: 'checkout.phoneInvalid' });
+        phone.focus();
+        text = L('err.invalid_phone'); break;
+      case 'validation_failed':
+        showErrors(fieldsFromDetails(err.details));
+        text = L('err.validation_failed'); break;
+      case 'too_many_open_orders':
+        msg.replaceChildren(h('p', { class: 'notice warn' }, L('err.too_many_open_orders'),
+          S.profile && S.profile.phone ? h('a', { class: 'btn small', href: telHref(S.profile.phone) }, icon('call'), bdi(S.profile.phone)) : null));
+        return;
+      case 'rate_limited':
+        startWait(err.retryAfter);
+        return;
+      case 'rejected': text = L('err.rejected'); break;
+      case 'payload_too_large':
+        showErrors({ notes: 'checkout.tooLong' });
+        text = L('err.payload_too_large'); break;
+      case 'idempotency_conflict': text = L('err.idempotency_conflict'); break;
+      case 'duplicate_line': text = L('err.duplicate_line'); break;
+      case 'network': text = L('err.orderNetwork'); break;
+      default:
+        text = err instanceof ApiError && err.status >= 500 ? L('err.orderNetwork') : L('err.generic');
+    }
+    msg.replaceChildren(h('p', { class: 'notice error' }, text));
+    if (!S.cart.lines.length) msg.append(h('p', null, h('a', { class: 'btn', href: '/products' }, L('cart.browse'))));
+    msg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (S.busy || Date.now() < S.waitUntil) return; // a second click while sending does nothing
+    msg.replaceChildren();
+    const values = { name: name.value, phone: phone.value, address: address.value, notes: notes.value, website: website.value };
+    const errors = Order.validate(values);
+    showErrors(errors);
+    const first = ['name', 'phone', 'address', 'notes'].find((k) => errors[k]);
+    if (first) { form.querySelector('#' + first).focus(); return; }
+    if (!S.cart.lines.length) { navigate('/cart'); return; }
+
+    const body = Order.buildBody(S.cart, values);
+    setBusy(true);
+    try {
+      const { order, replay } = await Order.submit(api, session, body, { onRetry: () => setBusy(true, L('checkout.retrying')) });
+      session.setItem('wallycell.lastOrder.v1', JSON.stringify({ order, replay }));
+      session.removeItem(DRAFT);
+      S.cart = Cart.emptyCart();
+      Cart.save(local, S.cart);
+      setBusy(false);
+      navigate('/order/confirmed', { replace: true });
+    } catch (err) {
+      setBusy(false);
+      handleError(err);
+    }
+  }
+
+  drawSummary();
+  main.replaceChildren(h('div', { class: 'wrap page' },
+    h('h1', null, L('checkout.title')),
+    h('p', { class: 'muted' }, L('checkout.intro')),
+    h('div', { class: 'cart-layout' }, form, summary)));
+  if (Date.now() < S.waitUntil) startWait(Math.ceil((S.waitUntil - Date.now()) / 1000));
+}
+
+// validation_failed details are a list of problems; find which form fields they name.
+function fieldsFromDetails(details) {
+  const out = {};
+  const text = JSON.stringify(details || '').toLowerCase();
+  if (text.includes('name')) out.name = 'checkout.nameRequired';
+  if (text.includes('phone')) out.phone = 'checkout.phoneInvalid';
+  if (text.includes('address')) out.address = 'checkout.tooLong';
+  if (text.includes('notes')) out.notes = 'checkout.tooLong';
+  return out;
+}
+
+async function renderDone(main) {
+  setTitle(L('done.title'));
+  let saved = null;
+  try { saved = JSON.parse(session.getItem('wallycell.lastOrder.v1') || 'null'); } catch { saved = null; }
+  const o = saved && saved.order;
+  if (!o || typeof o.reference !== 'string') {
+    main.replaceChildren(h('div', { class: 'wrap page narrow' }, h('h1', null, L('done.missing')), h('a', { class: 'btn primary', href: '/products' }, L('done.again'))));
+    return;
+  }
+  main.replaceChildren(h('div', { class: 'wrap page narrow' },
+    h('div', { class: 'done' },
+      h('div', { class: 'done-mark', 'aria-hidden': 'true' }, icon('check')),
+      h('h1', null, L('done.title')),
+      h('dl', { class: 'done-facts' },
+        h('div', null, h('dt', null, L('done.reference')), h('dd', null, bdi(o.reference, 'ref'))),
+        o.total ? h('div', null, h('dt', null, L('done.total')), h('dd', null, money(o.total, 'price big'))) : null),
+      Array.isArray(o.lines) && o.lines.length ? h('ul', { class: 'mini-lines' }, o.lines.map((l) => h('li', null,
+        h('span', { dir: 'auto' }, l.name), ' ', bdi('× ' + l.qty, 'qty'), l.lineTotal ? money(l.lineTotal) : null))) : null,
+      saved.replay ? h('p', { class: 'notice ok' }, L('done.replay')) : null,
+      h('p', null, L('done.next')),
+      S.profile && S.profile.phone ? h('p', null, h('a', { class: 'btn ghost', href: telHref(S.profile.phone) }, icon('call'), L('store.callUs'))) : null,
+      h('p', null, h('a', { class: 'btn primary', href: '/products' }, L('done.again'))))));
+}
+
+async function renderContentPage(main, r) {
+  if (!Content.contentPages(S.content).includes(r.page)) return renderNotFound(main);
+  const title = Content.pageTitle(S.content, r.page, S.lang);
+  setTitle(title.text);
+  const titleKey = ['nav.label', 'title', 'page.title', 'hero.title'].find((k) => Content.pick(S.content, r.page, k, S.lang));
+  const skipKeys = new Set(['nav.label', titleKey]);
+  const sections = Content.sections(S.content, r.page).map((s) => {
+    const parts = s.keys.filter((k) => !skipKeys.has(k)).map((k) => renderBlock(r.page, k)).filter(Boolean);
+    return parts.length ? h('section', { class: 'block', dataset: { section: s.name } }, parts) : null;
+  }).filter(Boolean);
+  main.replaceChildren(h('article', { class: 'wrap page content-page' },
+    h('h1', title.fallback ? { lang: 'en', dir: 'ltr' } : { dir: 'auto' }, title.text),
+    sections));
+}
+
+async function renderNotFound(main) {
+  setTitle(L('page.notFound'));
+  main.replaceChildren(h('div', { class: 'wrap page narrow' }, h('h1', null, L('page.notFound')), h('p', null, L('page.notFoundText')), h('a', { class: 'btn primary', href: '/' }, L('page.goHome'))));
+}
+
+// ---------- start ----------
+
+async function boot() {
+  const saved = local.getItem('wallycell.lang');
+  S.lang = LANGS.includes(saved) ? saved : (navigator.language || '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  applyLang();
+
+  // Store profile and content are small and shared by every page: load them first.
+  const [store, content] = await Promise.allSettled([api.store(), api.content()]);
+  if (store.status === 'fulfilled' && store.value && store.value.profile && typeof store.value.profile.name === 'string') {
+    S.profile = store.value.profile;
+    const langs = Array.isArray(S.profile.languages) ? S.profile.languages.filter((x) => LANGS.includes(x)) : [];
+    if (langs.length) {
+      S.langs = langs;
+      if (!langs.includes(S.lang)) { S.lang = langs[0]; applyLang(); }
+    }
+  }
+  if (content.status === 'fulfilled') S.content = Content.indexContent(content.value);
+
+  renderFooter();
+  await route({ focus: false });
+}
+
+// Keep the cart in step with other tabs.
+window.addEventListener('storage', (e) => {
+  if (e.key === 'wallycell.cart.v1') {
+    S.cart = Cart.load(local);
+    updateCartBadge();
+  }
+});
+
+boot();
