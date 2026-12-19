@@ -130,9 +130,9 @@ How the deployed site behaves:
 
 | Path | Page | API calls |
 |---|---|---|
-| `/` | Home: published `home` blocks, first products, store contact details | `store`, `content`, `products?limit=8` |
+| `/` | Home, built to sell: 3D phone hero whose screen and spotlight card cycle through products in stock (with Add to cart), a moving strip of shop facts, category tiles, "In the shop" grid, category shelves, published `home` blocks, WhatsApp call to action, store contact details | `store`, `content`, `products?limit=50` |
 | `/products?q=&category=` | List with search (350 ms debounce), category chips and "Load more" (`nextCursor`) | `products` |
-| `/products/:id` | Product detail and add to cart | `products/{id}` |
+| `/products/:id` | Product detail: 3D stage you can drag to turn, buy box with Add to cart and Buy now, sticky buy bar on phones, "More in this category" shelf | `products/{id}`, `products?category=` |
 | `/cart` | Cart, which re-checks price and stock of each line | `products/{id}` per line |
 | `/checkout` | Order form with the hidden honeypot field `website` | `POST orders` |
 | `/order/confirmed` | Reference and total as returned by the server | none |
@@ -141,6 +141,15 @@ How the deployed site behaves:
 There is no categories endpoint, so the chips are built from the categories of the products already loaded.
 
 A product shows its name in the page language (`nameAr`, or `name` if that is `null`) and its own price and currency. Availability is only "In stock" or "Out of stock", because the API sends no stock numbers.
+
+## Design and motion
+
+The look is dark and sales-first. Buying is never more than one tap away: every card has Add to cart, which flies the product picture into the cart button and opens a mini cart drawer (lines, quantity, estimated total, Checkout).
+
+- [`public/js/fx.js`](public/js/fx.js) holds every effect: reveal on scroll, 3D tilt with glare on cards and category tiles, the hero phone that follows the pointer and the scroll, drag to turn on the product page, magnetic buttons, fly to cart, the spotlight carousel and the scroll progress line.
+- 3D is plain CSS (`perspective`, `preserve-3d`, stacked layers for thickness). No WebGL, no libraries, nothing loaded from other sites, so the CSP stays `script-src 'self'; style-src 'self'`. Effects set CSS variables through `element.style`, which the CSP allows.
+- Visitors who ask for reduced motion get no animation at all (the CSS turns them off and `fx.js` skips them). Pointer effects only run with a mouse or pen.
+- Everything shown still comes from the API: names, prices, currencies and "In stock". The shop facts in the moving strip are the ordering rules (pay on pickup or delivery, USD or LBP, the store calls to confirm), not offers. Category counts are shown only when the whole catalog came back in one page.
 
 ## How the page uses content
 
@@ -202,6 +211,7 @@ Customers see messages from the page's own English and Arabic strings, picked by
 | Item | Status |
 |---|---|
 | Pages above, English and Arabic with RTL, cart, ordering, error handling, ETag caching | Implemented |
+| Dark sales-first design, CSS 3D, motion, mini cart drawer, Buy now | Implemented. All motion is off under reduced motion. |
 | Mock API (`dev/mock-api.js`, used by `dev/mock-server.js` and the one-file preview) | Simulated: local testing only, never deployed. The real API was not live when this was built. |
 | Product photos | Planned in the API. Cards show a drawing by category until the API has images. |
 | Order status page, online payment | Planned in the API. The page only shows the reference and says the store will call. |
@@ -224,6 +234,7 @@ landing/
     js/content.js    <- content blocks, language fallback, safe links
     js/i18n.js       <- English and Arabic interface strings
     js/config.js     <- API base URL
+    js/fx.js         <- motion and 3D effects (all optional)
   dev/               <- mock API (mock-api.js), dev server, preview builder (not deployed)
   preview/           <- wallycell-preview.html, the one-file preview (not deployed)
   tests/             <- unit tests and browser test

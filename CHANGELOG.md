@@ -1,5 +1,15 @@
 # Changelog
 
+## Landing page v0.2 (landing-v1) — sales-first redesign
+
+- Dark design focused on selling. Home: 3D phone hero that turns with the pointer and shows products in stock on its screen, with a spotlight card to add them to the cart; moving strip of shop facts; category tiles; "In the shop" grid; category shelves; WhatsApp call to action.
+- Product cards tilt in 3D. Add to cart flies the picture into the cart and opens a mini cart drawer.
+- Product page: 3D stage you can drag to turn, buy box with quantity stepper, "Buy now", sticky buy bar on phones, "More in this category" shelf.
+- Product list: sticky search and category bar, loading placeholders, cards animate in.
+- New `landing/public/js/fx.js` for all effects. No new libraries, CSP unchanged. All motion is off under reduced motion.
+- Fixed: content-block padding no longer leaks onto full-width buttons.
+- Still no invented prices, stock or offers: everything shown comes from the API. Tests: 16 unit, 70 browser checks, 13 preview checks pass.
+
 ## Landing page v0.1 (landing-v1) — Wallycell storefront
 
 - New `landing/`: static site for Cloudflare Pages that calls only `/api/public/*` from the browser. Pages: home, product list with search and categories, product detail, cart, order form, order confirmation, and one page for each published content page.

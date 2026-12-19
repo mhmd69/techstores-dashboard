@@ -8,6 +8,7 @@ import { formatMoney, multiply } from './money.js';
 import * as Cart from './cart.js';
 import * as Order from './order.js';
 import * as Content from './content.js';
+import * as FX from './fx.js';
 
 const api = createApi({ base: API_BASE, storage: safeStorage('session') });
 
@@ -113,6 +114,12 @@ const ICONS = {
   chat: 'M4 12a8 8 0 1 1 3.3 6.5L4 20l1.3-3.6A8 8 0 0 1 4 12Z',
   check: 'M5 12.5 10 17.5 19.5 7',
   back: 'M15 5l-7 7 7 7',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  next: 'M9 5l7 7-7 7',
+  plus: 'M12 5v14M5 12h14',
+  close: 'M6 6l12 12M18 6 6 18',
+  bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z',
+  cash: 'M3 7h18v10H3V7Zm9 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM6 10v4m12-4v4',
   globe: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm-9 9h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z',
 };
 function icon(name, cls = 'ico') {
@@ -145,6 +152,8 @@ function hue(id) {
 function productArt(p, big) {
   return h('div', { class: `art tone${hue(p.id)}${big ? ' big' : ''}`, role: 'img', 'aria-label': L('product.noImage') }, icon(artFor(p.category), 'art-ico'));
 }
+const plainArt = (p, cls) => h('div', { class: `art tone${hue(p.id)}${cls ? ' ' + cls : ''}`, 'aria-hidden': 'true' }, icon(artFor(p.category), 'art-ico'));
+const cssVar = (el, name, value) => { el.style.setProperty(name, String(value)); return el; };
 
 let toastTimer = 0;
 function toast(text, linkText, href) {
@@ -223,6 +232,8 @@ async function route({ focus = false, scroll = false } = {}) {
   const r = matchRoute(here().path);
   renderHeader(r.name);
   const main = document.getElementById('main');
+  closeDrawer(true);
+  document.body.classList.remove('has-buybar');
   if (scroll) window.scrollTo(0, 0);
   try {
     await PAGES[r.name](main, r, () => token === S.renderToken);
@@ -231,6 +242,7 @@ async function route({ focus = false, scroll = false } = {}) {
     console.error(err);
     main.replaceChildren(h('div', { class: 'wrap' }, errorBox(err, () => route())));
   }
+  if (token === S.renderToken) FX.reveal(main);
   if (focus && token === S.renderToken) {
     const h1 = main.querySelector('h1');
     if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
@@ -364,12 +376,12 @@ function renderBlock(page, key, { heading = 'h2' } = {}) {
   return null;
 }
 
-function renderSections(page, { skip = [] } = {}) {
+function renderSections(page, { skip = [], cls = 'block wrap' } = {}) {
   return Content.sections(S.content, page)
     .filter((s) => !skip.includes(s.name))
     .map((s) => {
       const parts = s.keys.map((k) => renderBlock(page, k)).filter(Boolean);
-      return parts.length ? h('section', { class: 'block wrap', dataset: { section: s.name } }, parts) : null;
+      return parts.length ? h('section', { class: cls, dataset: { section: s.name, reveal: '' } }, parts) : null;
     })
     .filter(Boolean);
 }
@@ -422,29 +434,122 @@ function blockerText(why, product) {
   return L('err.generic');
 }
 
-function addToCart(product, qty = 1) {
+// from: the picture to fly into the cart button. drawer: open the mini cart after adding.
+function addToCart(product, qty = 1, { from = null, drawer = false } = {}) {
   const { cart, error } = Cart.add(S.cart, product, qty);
   if (error) return error;
   S.cart = cart;
   Cart.save(local, S.cart);
   updateCartBadge();
-  toast(L('product.added'), L('product.viewCart'), '/cart');
+  FX.flyToCart(from);
+  if (drawer) openDrawer(product.id);
+  else toast(L('product.added'), L('product.viewCart'), '/cart');
   return null;
+}
+
+function quickAdd(p, from) {
+  const e = addToCart(p, 1, { from, drawer: true });
+  if (e) toast(blockerText(e, p), e === 'currency_mismatch' ? L('product.viewCart') : null, '/cart');
+}
+
+// ---------- mini cart drawer ----------
+
+let drawer = null;
+function closeDrawer(instant) {
+  if (!drawer) return;
+  const { scrim, panel, back, onKey } = drawer;
+  drawer = null;
+  document.removeEventListener('keydown', onKey);
+  document.body.classList.remove('drawer-open');
+  scrim.classList.remove('open');
+  panel.classList.remove('open');
+  const done = () => { scrim.remove(); panel.remove(); };
+  if (instant || !FX.motionOk()) done(); else setTimeout(done, 450);
+  if (!instant && back && back.isConnected) back.focus({ preventScroll: true });
+}
+
+function openDrawer(freshId) {
+  closeDrawer(true);
+  const back = document.activeElement;
+  const scrim = h('div', { class: 'scrim', on: { click: () => closeDrawer() } });
+  const panel = h('aside', { class: 'drawer', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dr-title', tabindex: '-1' });
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); closeDrawer(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...panel.querySelectorAll('a[href], button:not([disabled])')];
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  };
+  drawer = { scrim, panel, back, onKey };
+
+  function draw() {
+    const c = S.cart;
+    const problems = c.lines.map((l) => Cart.lineProblem(c, l));
+    const total = Cart.previewTotal({ ...c, lines: c.lines.filter((l, i) => !problems[i]) });
+    const change = (id, q) => { S.cart = Cart.setQty(S.cart, id, q); Cart.save(local, S.cart); updateCartBadge(); draw(); };
+    const drop = (id) => { S.cart = Cart.remove(S.cart, id); Cart.save(local, S.cart); updateCartBadge(); draw(); };
+    panel.replaceChildren(
+      h('div', { class: 'dr-head' },
+        h('h2', { id: 'dr-title' }, freshId ? icon('check') : icon('cart'), freshId ? L('drawer.title') : L('cart.title')),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': L('drawer.close'), on: { click: () => closeDrawer() } }, icon('close'))),
+      c.lines.length ? h('ul', { class: 'dr-lines' }, c.lines.map((l, i) => {
+        const p = { id: l.id, ...l.item };
+        return h('li', { class: 'dr-line' + (l.id === freshId ? ' fresh' : '') },
+          plainArt(p),
+          h('div', null,
+            h('a', { class: 'dr-name', href: '/products/' + encodeURIComponent(l.id), dir: nameDir(p) }, productName(p)),
+            problems[i] ? h('p', { class: 'line-warn' }, problems[i] === 'out_of_stock' ? L('cart.outOfStock') : L('cart.unavailable')) : null,
+            h('div', { class: 'dr-row' },
+              h('div', { class: 'stepper' },
+                h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.decrease'), disabled: l.qty <= 1, on: { click: () => change(l.id, l.qty - 1) } }, '−'),
+                h('output', { 'aria-live': 'polite' }, bdi(String(l.qty))),
+                h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.increase'), disabled: l.qty >= Cart.MAX_QTY, on: { click: () => change(l.id, l.qty + 1) } }, '+')),
+              l.item.price ? money(multiply(l.item.price, l.qty)) : null,
+              h('button', { type: 'button', class: 'link-btn', 'aria-label': L('cart.removeItem', { name: productName(p) }), on: { click: () => drop(l.id) } }, L('cart.remove')))));
+      })) : h('div', { class: 'dr-lines' }, h('p', { class: 'muted' }, L('cart.empty'))),
+      h('div', { class: 'dr-foot' },
+        c.lines.length ? h('div', { class: 'dr-total' }, h('span', null, L('cart.previewTotal')), total ? money(total) : null) : null,
+        c.lines.length ? h('p', { class: 'muted small' }, L('cart.previewNote')) : null,
+        c.lines.length && !problems.some(Boolean) ? h('a', { class: 'btn primary block', href: '/checkout' }, L('drawer.checkout'), icon('arrow', 'ico flip')) : null,
+        c.lines.length ? h('a', { class: 'btn ghost block', href: '/cart' }, L('product.viewCart')) : null,
+        h('button', { class: 'btn ghost block', type: 'button', on: { click: () => closeDrawer() } }, L('drawer.keep'))));
+  }
+  draw();
+  document.body.append(scrim, panel);
+  document.body.classList.add('drawer-open');
+  document.addEventListener('keydown', onKey);
+  void panel.offsetWidth;
+  scrim.classList.add('open');
+  panel.classList.add('open');
+  panel.focus({ preventScroll: true });
 }
 
 function productCard(p) {
   rememberCategory(p.category);
   const href = '/products/' + encodeURIComponent(p.id);
   const why = Cart.addBlocker(S.cart, p, 1);
+  const art = productArt(p);
   const addBtn = h('button', { class: 'btn small', type: 'button', disabled: !p.inStock,
-    on: { click: () => { const e = addToCart(p); if (e) toast(blockerText(e, p), e === 'currency_mismatch' ? L('product.viewCart') : null, '/cart'); } } }, L('product.add'));
+    on: { click: () => quickAdd(p, art) } }, icon('plus'), L('product.add'));
   if (why === 'currency_mismatch') addBtn.title = blockerText(why, p);
-  return h('li', { class: 'card' + (p.inStock ? '' : ' is-out') },
-    h('a', { class: 'card-link', href }, productArt(p),
+  return FX.tilt(h('li', { class: 'card' + (p.inStock ? '' : ' is-out') },
+    h('a', { class: 'card-link', href }, art,
       h('div', { class: 'card-body' },
         p.category ? h('span', { class: 'card-cat' }, categoryLabel(S.lang, p.category)) : null,
         nameEl('h3', p, 'card-name'))),
-    h('div', { class: 'card-foot' }, h('div', { class: 'card-meta' }, money(p.price), stockBadge(p)), addBtn));
+    h('div', { class: 'card-foot' }, h('div', { class: 'card-meta' }, money(p.price), stockBadge(p)), addBtn)), 6);
+}
+
+// Prev/next buttons for a horizontal shelf. In Arabic the shelf scrolls the other way.
+function railButtons(rail) {
+  const go = (dir) => {
+    const rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
+    rail.scrollBy({ left: dir * rtl * rail.clientWidth * 0.8, behavior: FX.motionOk() ? 'smooth' : 'auto' });
+  };
+  return h('div', { class: 'rail-btns' },
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': L('rail.prev'), on: { click: () => go(-1) } }, icon('back')),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': L('rail.next'), on: { click: () => go(1) } }, icon('next')));
 }
 
 function rememberCategory(c) {
@@ -453,38 +558,163 @@ function rememberCategory(c) {
 
 // ---------- pages ----------
 
+// The facts every shop page can say without inventing anything (they come from the order rules).
+const TRUST = [['cash', 'trust.pay'], ['globe', 'trust.currency'], ['call', 'trust.confirm'], ['clock', 'trust.order']];
+
+function marquee() {
+  const group = (hidden) => h('div', { class: 'marquee-group', 'aria-hidden': hidden ? 'true' : null },
+    [...TRUST, ...TRUST].map(([ic, key], i) => h('span', { class: 'marquee-item', 'aria-hidden': i >= TRUST.length ? 'true' : null }, icon(ic), L(key))));
+  return h('div', { class: 'marquee' }, h('div', { class: 'marquee-track' }, group(false), group(true)));
+}
+
+// A phone drawn in CSS 3D: stacked slabs give it thickness, the screen shows a real product.
+function device(screen) {
+  const d = h('div', { class: 'device', 'aria-hidden': 'true' },
+    [14, 12, 10, 8, 6, 4, 2].map((z) => cssVar(h('div', { class: 'slab' }), '--z', z)),
+    h('div', { class: 'device-back' }),
+    h('div', { class: 'device-face' }, screen));
+  return d;
+}
+
+const byStockFirst = (a, b) => (b.inStock === true) - (a.inStock === true);
+
 async function renderHome(main, r, alive) {
   setTitle('');
   const hero = Content.pick(S.content, 'home', 'hero.title', S.lang);
   const heroBits = Content.keysOf(S.content, 'home').filter((k) => k.startsWith('hero.') && k !== 'hero.title').map((k) => renderBlock('home', k)).filter(Boolean);
-  const grid = h('ul', { class: 'grid' });
-  const featured = h('section', { class: 'wrap featured' },
-    h('div', { class: 'sec-head' }, h('h2', null, L('home.featured')), h('a', { href: '/products', class: 'more' }, L('home.seeAll'))),
-    grid);
-  const card = storeCard();
-  main.replaceChildren(
-    h('section', { class: 'hero' }, h('div', { class: 'wrap hero-in' },
+  const initial = storeName().trim().charAt(0).toUpperCase();
+
+  // ----- hero -----
+  const screenIn = h('div', { class: 'screen-in' }, h('div', { class: 'screen-brand grad-text' }, initial));
+  const screen = h('div', { class: 'screen' }, h('span', { class: 'notch' }), screenIn);
+  const dev = device(screen);
+  const spot = h('div', { class: 'spot', role: 'group', 'aria-label': L('home.spotlight'), hidden: true });
+  const stage = h('div', { class: 'stage' },
+    h('span', { class: 'orbit o1', 'aria-hidden': 'true' }, icon('headphones')),
+    h('span', { class: 'orbit o2', 'aria-hidden': 'true' }, icon('watch')),
+    h('span', { class: 'orbit o3', 'aria-hidden': 'true' }, icon('plug')),
+    dev, h('div', { class: 'device-shadow', 'aria-hidden': 'true' }), spot);
+  const catCta = h('a', { class: 'btn ghost', href: '/products', hidden: true });
+  const shopNow = FX.magnetic(h('a', { class: 'btn primary', href: '/products' }, L('home.shopNow'), icon('arrow', 'ico flip')));
+
+  const heroEl = h('section', { class: 'hero' },
+    h('div', { class: 'hero-bg', 'aria-hidden': 'true' }, h('span', { class: 'blob b1' }), h('span', { class: 'blob b2' }), h('span', { class: 'blob b3' }), h('span', { class: 'floor' })),
+    h('div', { class: 'wrap hero-in' },
       h('div', { class: 'hero-text' },
+        h('p', { class: 'eyebrow' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), L('trust.order')),
         hero ? h('h1', blockAttrs(hero), hero.value) : h('h1', { dir: 'auto' }, storeName()),
         hero ? null : h('p', { class: 'lead' }, L('home.title')),
         heroBits,
-        h('p', { class: 'hero-cta' }, h('a', { class: 'btn primary', href: '/products' }, L('home.seeAll')))),
-      h('div', { class: 'hero-art', 'aria-hidden': 'true' }, h('div', { class: 'hero-phone' }, icon('phone', 'hero-ico'))))),
-    ...renderSections('home', { skip: ['hero'] }),
-    featured,
-    card ? h('section', { class: 'wrap visit' }, h('h2', null, L('home.visit')), card) : null);
+        h('p', { class: 'hero-cta' }, shopNow, catCta),
+        h('ul', { class: 'hero-trust' }, TRUST.slice(0, 3).map(([, key]) => h('li', null, icon('check'), L(key))))),
+      stage));
 
-  grid.replaceChildren(h('li', { class: 'grid-msg' }, loadingLine(L('products.loading'))));
+  // ----- product sections, filled after the catalog answers -----
+  const cats = h('ul', { class: 'cats' });
+  const catsSec = h('section', { class: 'wrap sec cats-sec', hidden: true, dataset: { reveal: '' } },
+    h('div', { class: 'sec-head' }, h('div', null, h('span', { class: 'sec-kicker grad-text' }, storeName()), h('h2', null, L('home.categories')))), cats);
+  const grid = h('ul', { class: 'grid' }, Array.from({ length: 4 }, () => h('li', { class: 'skel', 'aria-hidden': 'true' })));
+  const featured = h('section', { class: 'wrap sec featured' },
+    h('div', { class: 'sec-head' }, h('div', null, h('span', { class: 'sec-kicker grad-text' }, L('trust.order')), h('h2', null, L('home.featured'))),
+      h('a', { href: '/products', class: 'more' }, L('home.seeAll'), icon('arrow', 'ico flip'))),
+    h('p', { class: 'sr-only', role: 'status' }, L('products.loading')),
+    grid);
+  const rails = h('div');
+  const blocks = renderSections('home', { skip: ['hero'], cls: 'block' });
+  const wa = S.profile && S.profile.whatsapp;
+  const cta = h('section', { class: 'wrap', dataset: { reveal: '' } }, h('div', { class: 'cta-band' },
+    h('div', null, h('h2', null, L('home.ctaTitle')), h('p', null, L('home.ctaText'))),
+    h('div', { class: 'cta-actions' },
+      FX.magnetic(h('a', { class: 'btn primary', href: '/products' }, L('home.shopNow'), icon('arrow', 'ico flip'))),
+      wa ? h('a', { class: 'btn wa', href: 'https://wa.me/' + waDigits(wa), rel: 'noopener', target: '_blank' }, icon('chat'), L('home.askWhatsapp')) : null)));
+  const card = storeCard();
+
+  main.replaceChildren(
+    heroEl,
+    marquee(),
+    catsSec,
+    featured,
+    rails,
+    blocks.length ? h('div', { class: 'wrap home-blocks' }, blocks) : null,
+    cta,
+    card ? h('section', { class: 'wrap visit', dataset: { reveal: '' } }, h('h2', null, L('home.visit')), card) : null);
+  FX.followPointer(stage, dev);
+
+  let data;
   try {
-    const data = await api.products({ limit: 8 });
-    if (!alive()) return;
-    const items = (data.items || []).filter(validProduct);
-    if (!items.length) grid.replaceChildren(h('li', { class: 'grid-msg' }, h('p', null, L('products.empty'))));
-    else grid.replaceChildren(...items.map(productCard));
+    data = await api.products({ limit: 50 });
   } catch (err) {
     if (!alive()) return;
+    featured.querySelector('[role=status]').remove();
     grid.replaceChildren(h('li', { class: 'grid-msg' }, errorBox(err, () => route())));
+    return;
   }
+  if (!alive()) return;
+  featured.querySelector('[role=status]').remove();
+  const items = (data.items || []).filter(validProduct);
+  if (!items.length) { grid.replaceChildren(h('li', { class: 'grid-msg' }, h('p', null, L('products.empty')))); return; }
+
+  const sorted = items.slice().sort(byStockFirst);
+  grid.replaceChildren(...sorted.slice(0, 8).map((p, i) => cssVar(productCard(p), '--d', i * 60 + 'ms')));
+  grid.querySelectorAll('.card').forEach((c) => c.classList.add('enter'));
+
+  // Categories: counts only when the whole catalog came back in this one page.
+  const groups = new Map();
+  for (const p of items) if (p.category) groups.set(p.category, [...(groups.get(p.category) || []), p]);
+  const order = [...groups.keys()].sort((a, b) => groups.get(b).length - groups.get(a).length || a.localeCompare(b));
+  const complete = !data.nextCursor;
+  if (order.length > 1) {
+    cats.replaceChildren(...order.map((c) => h('li', null, FX.tilt(h('a', { class: 'cat', href: '/products?category=' + encodeURIComponent(c) },
+      h('span', { class: 'cat-ico', 'aria-hidden': 'true' }, icon(artFor(c))),
+      icon('arrow', 'ico cat-go'),
+      h('span', { class: 'cat-name' }, categoryLabel(S.lang, c)),
+      complete ? h('span', { class: 'cat-count' }, L('home.catCount', { n: groups.get(c).length })) : null), 8))));
+    catsSec.hidden = false;
+  }
+  if (order.length) {
+    catCta.replaceChildren(L('home.shopCat', { name: categoryLabel(S.lang, order[0]) }));
+    catCta.setAttribute('href', (HASH ? '#' : '') + '/products?category=' + encodeURIComponent(order[0]));
+    catCta.hidden = false;
+  }
+
+  // Shelves: only when there is more than the "in the shop" grid already shows.
+  if (items.length > 8) {
+    rails.replaceChildren(...order.filter((c) => groups.get(c).length >= 3).slice(0, 3).map((c) => {
+      const rail = h('ul', { class: 'rail' }, groups.get(c).slice().sort(byStockFirst).map(productCard));
+      return h('section', { class: 'wrap sec rail-sec', dataset: { reveal: '' } },
+        h('div', { class: 'sec-head' }, h('h2', null, categoryLabel(S.lang, c)),
+          h('div', { class: 'rail-ctl' }, railButtons(rail), h('a', { class: 'more', href: '/products?category=' + encodeURIComponent(c) }, L('home.seeAll')))),
+        h('div', { class: 'rail-wrap' }, rail));
+    }));
+    FX.reveal(rails);
+  }
+
+  // Spotlight: the phone's screen and the glass card cycle through products in stock.
+  const picks = sorted.filter((p) => p.inStock).slice(0, 5);
+  if (!picks.length) return;
+  const dots = h('div', { class: 'dots' });
+  const show = (i) => {
+    const p = picks[i];
+    const art = h('div', { class: `screen-art tone${hue(p.id)}` }, icon(artFor(p.category), 'art-ico'));
+    screenIn.replaceChildren(
+      art,
+      p.category ? h('span', { class: 'screen-cat' }, categoryLabel(S.lang, p.category)) : null,
+      h('span', { class: 'screen-name', dir: nameDir(p) }, productName(p)),
+      h('span', { class: 'screen-row' }, money(p.price), h('span', { class: 'screen-pill' }, L('product.inStock'))));
+    screen.classList.remove('swap'); void screen.offsetWidth; screen.classList.add('swap');
+    const href = '/products/' + encodeURIComponent(p.id);
+    spot.replaceChildren(
+      h('p', { class: 'spot-kicker' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), L('home.spotlight')),
+      h('p', { class: 'spot-name' }, h('a', { href, dir: nameDir(p) }, productName(p))),
+      h('p', { class: 'spot-price' }, money(p.price), stockBadge(p)),
+      h('div', { class: 'spot-actions' },
+        h('button', { class: 'btn primary small', type: 'button', on: { click: () => quickAdd(p, art) } }, icon('plus'), L('product.add')),
+        h('a', { class: 'btn ghost small', href }, L('product.view'))),
+      picks.length > 1 ? dots : null);
+    dots.replaceChildren(...picks.map((x, n) => h('button', { type: 'button', 'aria-label': L('spot.pick', { n: n + 1 }), 'aria-current': n === i ? 'true' : 'false', on: { click: () => carousel.go(n) } })));
+  };
+  spot.hidden = false;
+  const carousel = FX.cycle(picks.length, show, { root: stage });
 }
 
 function validProduct(p) {
@@ -500,6 +730,8 @@ async function renderProducts(main, r, alive) {
   const chips = h('div', { class: 'chips', role: 'group', 'aria-label': L('products.categories') });
   const grid = h('ul', { class: 'grid' });
   const status = h('div', { class: 'list-status', 'aria-live': 'polite' });
+  const countLine = h('p', { class: 'count-line', 'aria-hidden': 'true' });
+  const skeletons = () => Array.from({ length: 8 }, () => h('li', { class: 'skel', 'aria-hidden': 'true' }));
   const moreBtn = h('button', { class: 'btn ghost', type: 'button', hidden: true, on: { click: () => load(false) } }, L('products.loadMore'));
 
   function syncUrl() {
@@ -522,7 +754,7 @@ async function renderProducts(main, r, alive) {
   let seq = 0;
   async function load(reset) {
     const my = ++seq;
-    if (reset) { state.cursor = null; state.items = []; state.done = false; grid.replaceChildren(); }
+    if (reset) { state.cursor = null; state.items = []; state.done = false; grid.replaceChildren(...skeletons()); countLine.textContent = ''; }
     state.loading = true;
     moreBtn.hidden = true;
     status.replaceChildren(loadingLine(L('products.loading')));
@@ -531,7 +763,9 @@ async function renderProducts(main, r, alive) {
       if (my !== seq || !alive()) return;
       const items = (data.items || []).filter(validProduct).filter((p) => !state.items.some((x) => x.id === p.id));
       state.items.push(...items);
-      grid.append(...items.map(productCard));
+      grid.querySelectorAll('.skel').forEach((x) => x.remove());
+      grid.append(...items.map((p, i) => { const c = cssVar(productCard(p), '--d', Math.min(i, 12) * 45 + 'ms'); c.classList.add('enter'); return c; }));
+      countLine.textContent = state.items.length ? L('products.count', { n: state.items.length }) : '';
       state.cursor = data.nextCursor || null;
       state.done = !state.cursor;
       moreBtn.hidden = state.done;
@@ -540,6 +774,7 @@ async function renderProducts(main, r, alive) {
       drawChips();
     } catch (err) {
       if (my !== seq || !alive()) return;
+      grid.querySelectorAll('.skel').forEach((x) => x.remove());
       if (err instanceof ApiError && err.code === 'invalid_cursor') { load(true); return; }
       status.replaceChildren(errorBox(err, () => load(reset || !state.items.length)));
     } finally {
@@ -560,10 +795,12 @@ async function renderProducts(main, r, alive) {
   });
 
   main.replaceChildren(h('div', { class: 'wrap page' },
-    h('h1', null, L('products.title')),
-    h('form', { class: 'search', role: 'search', on: { submit: (e) => { e.preventDefault(); clearTimeout(debounce); state.q = input.value.trim().slice(0, 100); syncUrl(); load(true); } } },
-      h('label', { for: 'q', class: 'sr-only' }, L('products.search')), icon('search', 'search-ico'), input),
-    chips, grid, status, h('div', { class: 'more-row' }, moreBtn)));
+    h('div', { class: 'page-head' }, h('h1', null, L('products.title')), countLine),
+    h('div', { class: 'toolbar' },
+      h('form', { class: 'search', role: 'search', on: { submit: (e) => { e.preventDefault(); clearTimeout(debounce); state.q = input.value.trim().slice(0, 100); syncUrl(); load(true); } } },
+        h('label', { for: 'q', class: 'sr-only' }, L('products.search')), icon('search', 'search-ico'), input),
+      chips),
+    grid, status, h('div', { class: 'more-row' }, moreBtn)));
   drawChips();
   await load(true);
 }
@@ -589,31 +826,89 @@ async function renderProduct(main, r, alive) {
   setTitle(productName(p));
 
   const qty = h('input', { type: 'number', id: 'qty', min: 1, max: Cart.MAX_QTY, step: 1, value: 1, inputmode: 'numeric' });
+  const readQty = () => { const n = Math.max(1, Math.min(Cart.MAX_QTY, Math.trunc(Number(qty.value)) || 1)); qty.value = String(n); return n; };
+  const stepQty = (d) => { qty.value = String(Math.max(1, Math.min(Cart.MAX_QTY, readQty() + d))); };
   const note = h('p', { class: 'add-note', role: 'status' });
   const inCart = S.cart.lines.find((l) => l.id === p.id);
   const why = Cart.addBlocker(S.cart, p, 1);
-  const add = h('button', { class: 'btn primary', type: 'button', disabled: !p.inStock || why === 'currency_mismatch', on: { click: () => {
-    const n = Math.max(1, Math.min(Cart.MAX_QTY, Math.trunc(Number(qty.value)) || 1));
-    qty.value = String(n);
-    const e = addToCart(p, n);
+  const blocked = !p.inStock || why === 'currency_mismatch';
+
+  // 3D stage: a few copies of the picture stacked in depth give it thickness; drag to turn it.
+  const front = plainArt(p, 'front');
+  const spinner = h('div', { class: 'spinner3d' }, [16, 12, 8, 4].map((z) => cssVar(plainArt(p, 'layer'), '--z', z)), front);
+  const pstage = h('div', { class: 'pstage', role: 'img', 'aria-label': L('product.noImage') }, spinner,
+    FX.motionOk() ? h('p', { class: 'pstage-hint', 'aria-hidden': 'true' }, L('product.dragSpin')) : null);
+  FX.dragSpin(pstage, spinner);
+
+  const doAdd = () => {
+    const e = addToCart(p, readQty(), { from: front });
     note.className = 'add-note' + (e ? ' warn' : ' ok');
     note.replaceChildren(e ? blockerText(e, p) : L('product.added'), ' ', h('a', { href: '/cart' }, L('product.viewCart')));
-  } } }, L('product.add'));
+    return e;
+  };
+  const add = FX.magnetic(h('button', { class: 'btn primary', type: 'button', disabled: blocked, on: { click: doAdd } }, icon('cart'), L('product.add')));
+  // Buy now: add, then straight to the order form. Already at the limit in the cart is fine too.
+  const buy = h('button', { class: 'btn ghost', type: 'button', disabled: blocked, on: { click: () => {
+    const e = doAdd();
+    if (!e || (e === 'max_qty' && S.cart.lines.some((l) => l.id === p.id))) navigate('/checkout');
+  } } }, icon('bolt'), L('product.buyNow'));
   if (why === 'currency_mismatch') note.replaceChildren(h('span', { class: 'warn-text' }, blockerText(why, p)), ' ', h('a', { href: '/cart' }, L('product.viewCart')));
   else if (inCart) note.replaceChildren(h('a', { href: '/cart' }, L('product.viewCart')));
 
+  const addRow = p.inStock ? h('div', { class: 'add-row' },
+    h('label', { for: 'qty' }, L('product.qty')),
+    h('div', { class: 'qty-step' },
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.decrease'), on: { click: () => stepQty(-1) } }, '−'),
+      qty,
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.increase'), on: { click: () => stepQty(1) } }, '+')),
+    add, buy) : null;
+
+  // Sticky bar on phones, shown once the main button has scrolled away.
+  const bar = p.inStock && !blocked ? h('div', { class: 'buybar' },
+    h('div', { class: 'buybar-info' }, h('div', { class: 'buybar-name', dir: nameDir(p) }, productName(p)), money(p.price)),
+    h('button', { class: 'btn primary', type: 'button', on: { click: () => { const e = addToCart(p, 1, { from: front, drawer: true }); if (e) toast(blockerText(e, p)); } } }, icon('plus'), L('product.add'))) : null;
+
+  const related = h('div');
   main.replaceChildren(h('div', { class: 'wrap page' },
     h('p', { class: 'crumb' }, h('a', { href: '/products' }, icon('back', 'ico flip'), L('product.back'))),
     h('article', { class: 'detail' },
-      productArt(p, true),
+      pstage,
       h('div', { class: 'detail-info' },
         p.category ? h('a', { class: 'card-cat', href: '/products?category=' + encodeURIComponent(p.category) }, categoryLabel(S.lang, p.category)) : null,
         nameEl('h1', p),
         S.lang === 'ar' && p.nameAr && p.name !== p.nameAr ? h('p', { class: 'alt-name', lang: 'en', dir: 'ltr' }, p.name) : null,
-        h('p', { class: 'detail-price' }, money(p.price, 'price big'), stockBadge(p)),
-        h('p', { class: 'muted small' }, L('product.priceNote')),
-        p.inStock ? h('div', { class: 'add-row' }, h('label', { for: 'qty' }, L('product.qty')), qty, add) : null,
-        note))));
+        h('div', { class: 'buybox' },
+          h('p', { class: 'detail-price' }, money(p.price, 'price big'), stockBadge(p)),
+          h('p', { class: 'muted small' }, L('product.priceNote')),
+          addRow,
+          note),
+        h('ul', { class: 'trust' }, TRUST.map(([ic, key]) => h('li', null, icon(ic), L(key)))))),
+    related), bar);
+
+  if (bar && addRow && typeof IntersectionObserver === 'function') {
+    document.body.classList.add('has-buybar');
+    const io = new IntersectionObserver(([en]) => {
+      if (!bar.isConnected) { io.disconnect(); return; }
+      bar.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0);
+    });
+    io.observe(addRow);
+  }
+
+  // More from the same category, as a shelf.
+  if (!p.category) return;
+  try {
+    const data = await api.products({ category: p.category, limit: 12 });
+    if (!alive()) return;
+    const others = (data.items || []).filter(validProduct).filter((x) => x.id !== p.id).sort(byStockFirst);
+    if (!others.length) return;
+    const rail = h('ul', { class: 'rail' }, others.map(productCard));
+    related.replaceChildren(h('section', { class: 'related', dataset: { reveal: '' } },
+      h('div', { class: 'sec-head' }, h('h2', null, L('product.related')), railButtons(rail)),
+      rail));
+    FX.reveal(related);
+  } catch {
+    // The shelf is extra: if it fails, the product page still works.
+  }
 }
 
 async function renderCart(main, r, alive) {
@@ -962,6 +1257,9 @@ async function boot() {
   }
   if (content.status === 'fulfilled') S.content = Content.indexContent(content.value);
 
+  const bar = h('div', { class: 'progress', 'aria-hidden': 'true' });
+  document.body.append(bar);
+  FX.scrollProgress(bar);
   renderFooter();
   await route({ focus: false });
 }

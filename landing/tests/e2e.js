@@ -42,7 +42,13 @@ async function newPage(opts = {}) {
   page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
   return page;
 }
-const shot = async (page, name) => { if (OUT) await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: true }); };
+// Sections fade in as they scroll into view; show them all before a full-page screenshot.
+const shot = async (page, name) => {
+  if (!OUT) return;
+  await page.evaluate(() => document.querySelectorAll('[data-reveal]').forEach((e) => e.classList.add('in')));
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: true });
+};
 const orderPosts = () => mock.calls.filter((c) => c.method === 'POST' && c.path === '/api/public/orders');
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
