@@ -1,0 +1,2566 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wallycell (preview)</title>
+  <meta name="description" content="Wallycell: phones, accessories and repairs in Lebanon. Order online, pay on pickup or delivery.">
+  <meta name="theme-color" content="#0d1b2a">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY1YTM2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmY5YTNjIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTgiIGZpbGw9InVybCgjZykiLz48cGF0aCBkPSJNMTQgMjBsNyAyNCA3LTE4IDQgMTAgNC0xMCA3IDE4IDctMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4K" type="image/svg+xml">
+  <style>
+/* Wallycell landing. Logical properties throughout so one stylesheet serves LTR and RTL. */
+
+:root {
+  --ink: #0d1b2a;
+  --ink-2: #33415c;
+  --muted: #5c677d;
+  --line: #e3e7ee;
+  --bg: #f7f8fb;
+  --card: #ffffff;
+  --brand: #ff5a36;
+  --brand-ink: #ffffff;
+  --brand-dark: #e2421f;
+  --navy: #13294b;
+  --ok: #0f8a5f;
+  --ok-bg: #e5f6ee;
+  --warn: #9a5b00;
+  --warn-bg: #fff4dc;
+  --err: #b42318;
+  --err-bg: #fdecea;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(13, 27, 42, .06), 0 6px 20px rgba(13, 27, 42, .06);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-ar: "Noto Kufi Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", "Dubai", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+html[lang="ar"] body { font-family: var(--font-ar); line-height: 1.7; }
+main { flex: 1; outline: none; }
+img { max-width: 100%; height: auto; }
+a { color: var(--navy); text-underline-offset: 3px; }
+a:hover { color: var(--brand-dark); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; letter-spacing: -.01em; }
+html[lang="ar"] :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.4; }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); }
+h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); }
+p { margin: 0 0 1em; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+h1:focus { outline: none; }
+bdi { unicode-bidi: isolate; }
+
+.wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
+.page { padding-block: 28px 56px; }
+.narrow { max-width: 640px; }
+.pre { white-space: pre-line; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.skip { position: absolute; inset-inline-start: 8px; top: -60px; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 8px; z-index: 100; }
+.skip:focus { top: 8px; color: #fff; }
+
+/* ---------- header ---------- */
+.top { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, .94); backdrop-filter: saturate(1.4) blur(10px); border-block-end: 1px solid var(--line); }
+.top-row { display: flex; align-items: center; gap: 16px; min-height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.15rem; min-width: 0; }
+.brand:hover { color: var(--ink); }
+.brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+.brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg, var(--brand), #ff9a3c); color: #fff; font-weight: 900; flex: none; }
+.brand-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: contain; background: #fff; flex: none; }
+.nav { display: flex; gap: 4px; margin-inline-start: 12px; }
+.nav-link { padding: 8px 12px; border-radius: 999px; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: .95rem; white-space: nowrap; }
+.nav-link:hover { background: var(--bg); color: var(--ink); }
+.nav-link.active { background: var(--ink); color: #fff; }
+.top-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.ico { width: 20px; height: 20px; flex: none; }
+.ico.flip { transform: none; }
+[dir="rtl"] .ico.flip { transform: scaleX(-1); }
+.icon-btn, .lang-btn, .cart-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 44px; height: 44px; padding: 0 10px; border-radius: 12px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; position: relative;
+}
+.icon-btn:hover, .lang-btn:hover, .cart-btn:hover { border-color: #c9d0dc; color: var(--ink); }
+.cart-btn.active { border-color: var(--ink); }
+.lang-btn { font-size: .95rem; }
+.lang-btn[lang="ar"] { font-family: var(--font-ar); }
+.lang-btn[lang="en"] { font-family: var(--font); }
+.badge { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; font-size: .75rem; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff; }
+.menu-btn { display: none; }
+
+@media (max-width: 760px) {
+  .menu-btn { display: inline-flex; }
+  .nav { display: none; position: absolute; inset-inline: 0; top: 100%; background: #fff; flex-direction: column; padding: 8px 16px 16px; margin: 0; border-block-end: 1px solid var(--line); box-shadow: 0 12px 24px rgba(13, 27, 42, .08); }
+  .top.menu-open .nav { display: flex; }
+  .nav-link { padding: 12px 14px; border-radius: 12px; }
+  .lang-btn span { font-size: .9rem; }
+  .brand-name { max-width: 34vw; }
+}
+@media (max-width: 380px) {
+  .lang-btn .ico { display: none; }
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.btn:hover { border-color: #c4ccd8; color: var(--ink); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.btn.primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.btn.ghost { background: transparent; }
+.btn.small { min-height: 38px; padding: 0 14px; font-size: .9rem; border-radius: 10px; }
+.btn.block { display: flex; width: 100%; }
+.btn[disabled], .btn.disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+.btn .ico { width: 18px; height: 18px; }
+.link-btn { background: none; border: 0; padding: 6px 0; color: var(--muted); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.link-btn:hover { color: var(--err); }
+
+/* ---------- notices ---------- */
+.notice { padding: 14px 16px; border-radius: var(--radius-sm); margin: 0 0 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.notice p { margin: 0; flex: 1 1 220px; }
+.notice.error { background: var(--err-bg); color: var(--err); }
+.notice.warn { background: var(--warn-bg); color: var(--warn); }
+.notice.ok { background: var(--ok-bg); color: var(--ok); }
+.loading-line { color: var(--muted); padding: 24px 0; }
+.loading-line::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-end: 10px; vertical-align: -2px; border-radius: 50%; border: 2px solid var(--line); border-block-start-color: var(--brand); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-line::before { animation: none; } * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- hero ---------- */
+.hero { background: radial-gradient(1200px 400px at 85% -10%, rgba(255, 154, 60, .35), transparent 60%), linear-gradient(160deg, #0d1b2a 0%, #13294b 60%, #1c3d6e 100%); color: #fff; }
+.hero-in { display: grid; grid-template-columns: 1.3fr .7fr; gap: 32px; align-items: center; padding-block: 56px 64px; }
+.hero h1 { color: #fff; font-size: clamp(2rem, 5.5vw, 3.4rem); }
+.hero .lead, .hero .block-text { color: #d4def0; font-size: 1.1rem; max-width: 56ch; }
+.hero .block-list { color: #d4def0; }
+.hero .block-img { border-radius: var(--radius); margin-block: 8px 16px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 24px; }
+.hero .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .35); }
+.hero .block-link { display: inline-block; margin-inline-end: 12px; }
+.hero-art { display: grid; place-items: center; }
+.hero-phone { width: min(220px, 60%); aspect-ratio: 9 / 16; border-radius: 34px; background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04)); border: 1px solid rgba(255, 255, 255, .25); display: grid; place-items: center; box-shadow: 0 30px 60px rgba(0, 0, 0, .35); transform: rotate(-6deg); }
+[dir="rtl"] .hero-phone { transform: rotate(6deg); }
+.hero-ico { width: 46%; height: auto; color: #ffb38a; }
+@media (max-width: 760px) {
+  .hero-in { grid-template-columns: 1fr; padding-block: 36px 40px; }
+  .hero-art { display: none; }
+}
+
+/* ---------- content blocks ---------- */
+.block { padding-block: 28px 8px; }
+.block .block-title { margin-block-start: 0; }
+.block-text { max-width: 70ch; color: var(--ink-2); }
+.lead { font-size: 1.1rem; color: var(--ink-2); }
+.block-list { padding-inline-start: 1.2em; margin: 0 0 1em; max-width: 70ch; }
+.block-list li { margin-block: .25em; }
+.block-img { display: block; border-radius: var(--radius); margin-block: 12px 18px; max-height: 480px; object-fit: cover; }
+.content-page h1 { margin-block-end: .2em; }
+.content-page .block { padding-block: 18px 4px; }
+
+/* ---------- product grid ---------- */
+.featured { padding-block: 36px 16px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-block-end: 16px; }
+.sec-head h2 { margin: 0; }
+.more { font-weight: 700; white-space: nowrap; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.grid-msg { grid-column: 1 / -1; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; min-width: 0; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(13, 27, 42, .06), 0 14px 30px rgba(13, 27, 42, .1); }
+.card.is-out { opacity: .78; }
+.card-link { color: inherit; text-decoration: none; display: block; flex: 1; }
+.card-link:hover { color: inherit; }
+.card-body { padding: 12px 14px 4px; }
+.card-cat { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); text-decoration: none; margin-block-end: 4px; }
+html[lang="ar"] .card-cat { letter-spacing: 0; }
+.card-name { font-size: 1rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-foot { padding: 8px 14px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.card-meta { display: flex; flex-direction: column; gap: 2px; }
+.price { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price.big { font-size: 1.35rem; }
+.stock { font-size: .8rem; font-weight: 700; }
+.stock.in { color: var(--ok); }
+.stock.out { color: var(--err); }
+@media (max-width: 520px) {
+  .card-foot .btn { width: 100%; }
+  .card-body { padding: 10px 12px 2px; }
+  .card-foot { padding: 6px 12px 12px; }
+}
+
+.art { aspect-ratio: 4 / 3; display: grid; place-items: center; }
+.art.big { aspect-ratio: 1 / 1; border-radius: var(--radius); }
+.art-ico { width: 34%; height: auto; opacity: .85; }
+.tone0 { background: linear-gradient(140deg, #ffe7df, #ffd0c2); color: #c2410c; }
+.tone1 { background: linear-gradient(140deg, #e3edff, #cbdcff); color: #1d4ed8; }
+.tone2 { background: linear-gradient(140deg, #e1f6ee, #c6eddc); color: #047857; }
+.tone3 { background: linear-gradient(140deg, #f2e8ff, #e2d2ff); color: #6d28d9; }
+.tone4 { background: linear-gradient(140deg, #fff3d6, #ffe6a8); color: #a16207; }
+.tone5 { background: linear-gradient(140deg, #e6f4f8, #cbe9f1); color: #0e7490; }
+
+/* ---------- product list controls ---------- */
+.search { position: relative; margin-block: 8px 14px; max-width: 560px; }
+.search input { width: 100%; height: 50px; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding-inline: 46px 16px; font: inherit; color: var(--ink); }
+.search input:focus { border-color: var(--ink); outline: none; box-shadow: 0 0 0 3px rgba(255, 90, 54, .25); }
+.search-ico { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-block-end: 18px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--ink-2); cursor: pointer; min-height: 40px; }
+.chip:hover { border-color: #c4ccd8; }
+.chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.list-status .empty { padding: 28px 0; color: var(--muted); }
+.more-row { display: flex; justify-content: center; padding-block: 20px; }
+
+/* ---------- product detail ---------- */
+.crumb { margin-block-end: 16px; }
+.crumb a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 600; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+.detail h1 { overflow-wrap: anywhere; }
+.alt-name { color: var(--muted); margin-block: -.2em .8em; }
+.detail-price { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-block: 8px 6px; }
+.add-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-block: 20px 8px; }
+.add-row label { font-weight: 600; }
+.add-row input { width: 84px; height: 46px; border-radius: 12px; border: 1px solid var(--line); padding-inline: 12px; font: inherit; text-align: center; }
+.add-note { min-height: 1.5em; }
+.add-note.ok { color: var(--ok); }
+.add-note.warn, .warn-text { color: var(--warn); }
+@media (max-width: 760px) { .detail { grid-template-columns: 1fr; gap: 20px; } .art.big { max-width: 420px; } }
+
+/* ---------- cart and checkout ---------- */
+.cart-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-block-start: 16px; }
+@media (max-width: 860px) { .cart-layout { grid-template-columns: 1fr; } }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.line { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.line .art { aspect-ratio: 1; border-radius: 12px; }
+.line.has-problem { border-color: #f3b4ad; background: #fffafa; }
+.line-name { font-weight: 700; text-decoration: none; color: var(--ink); overflow-wrap: anywhere; }
+.line-unit { color: var(--muted); font-size: .9rem; }
+.line-warn { color: var(--err); font-weight: 600; font-size: .9rem; margin: 4px 0 0; }
+.line-info { color: var(--warn); font-size: .9rem; margin: 4px 0 0; }
+.line-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.stepper .icon-btn { border: 0; border-radius: 0; min-width: 40px; height: 40px; font-size: 1.2rem; }
+.stepper .icon-btn:disabled { opacity: .35; cursor: default; }
+.stepper output { min-width: 30px; text-align: center; font-weight: 700; }
+@media (max-width: 520px) {
+  .line { grid-template-columns: 60px minmax(0, 1fr); }
+  .line-side { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+}
+.summary { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 12px; position: sticky; top: 84px; box-shadow: var(--shadow); }
+.summary h2 { font-size: 1.15rem; margin: 0; }
+.summary p { margin: 0; }
+.sum-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 700; }
+.mini-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mini-lines li { display: flex; gap: 6px; align-items: baseline; font-size: .95rem; }
+.mini-lines li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mini-lines .qty { color: var(--muted); white-space: nowrap; }
+.empty-box { background: #fff; border: 1px dashed #cdd4df; border-radius: var(--radius); padding: 36px 20px; text-align: center; }
+
+.order-form { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: grid; gap: 16px; }
+.field label { display: block; font-weight: 700; margin-block-end: 6px; }
+.field .opt { font-weight: 400; color: var(--muted); }
+.field input, .field textarea { width: 100%; border: 1px solid #cfd6e1; border-radius: 12px; padding: 12px 14px; font: inherit; color: var(--ink); background: #fff; min-height: 48px; }
+.field textarea { resize: vertical; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(255, 90, 54, .25); }
+.field [aria-invalid="true"] { border-color: var(--err); }
+#phone { text-align: start; }
+[dir="rtl"] #phone { text-align: end; }
+.hint { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+.field-err { color: var(--err); font-size: .9rem; font-weight: 600; margin: 6px 0 0; }
+.field-err:empty { display: none; }
+.form-msg:empty { display: none; }
+.form-msg .notice { margin: 0; }
+.form-msg .notice .btn { margin-inline-start: auto; }
+
+/* Honeypot: moved off screen (not only display:none, which some bots skip). */
+.hp { position: absolute !important; inset-inline-start: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- confirmation ---------- */
+.done { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 32px 24px; text-align: center; box-shadow: var(--shadow); }
+.done-mark { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; }
+.done-mark .ico { width: 34px; height: 34px; }
+.done-facts { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 40px; margin: 20px 0; }
+.done-facts dt { color: var(--muted); font-size: .9rem; }
+.done-facts dd { margin: 0; }
+.ref { font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.done .mini-lines { text-align: start; max-width: 420px; margin: 0 auto 20px; }
+
+/* ---------- visit / store ---------- */
+.visit { padding-block: 32px 48px; }
+.store-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.store-list li { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.store-list .ico { color: var(--brand); margin-block-start: 2px; }
+.store-list .k { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+html[lang="ar"] .store-list .k { letter-spacing: 0; }
+.store-list .v { display: block; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---------- footer ---------- */
+.foot { background: var(--ink); color: #c7d1e0; padding-block: 36px 28px; margin-block-start: 24px; }
+.foot a { color: #fff; }
+.foot-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+.foot-name { color: #fff; font-weight: 800; font-size: 1.2rem; margin-block-end: 12px; }
+.foot .store-list { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 24px; }
+.foot .store-list li { background: none; border: 0; padding: 0; gap: 10px; }
+.foot .store-list .v { font-weight: 500; }
+.foot .store-list .k { color: #92a1b8; }
+.foot .store-list .ico { color: #ff9a7d; }
+.foot-h { color: #fff; font-weight: 700; margin-block-end: 8px; }
+.foot-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.foot-blocks { margin-block-start: 16px; }
+.foot-blocks .block-text { color: #c7d1e0; }
+.foot-note { grid-column: 1 / -1; font-size: .85rem; color: #92a1b8; border-block-start: 1px solid rgba(255, 255, 255, .1); padding-block-start: 16px; margin: 0; }
+@media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr; } }
+
+/* ---------- toast ---------- */
+.toast { position: fixed; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); margin-inline: auto; max-width: 420px; background: var(--ink); color: #fff; border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); transform: translateY(150%); transition: transform .2s; z-index: 60; }
+.toast.show { transform: none; }
+.toast:empty { display: none; }
+.toast-link { color: #ffb38a; font-weight: 700; white-space: nowrap; }
+.noscript { padding: 24px 0; }
+
+/* Preview only */
+.preview-bar { background: #fff4dc; color: #6b4200; border-block-end: 1px solid #f1d9a6; font-size: .85rem; padding: 8px 0; }
+.preview-bar .wrap { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.preview-bar strong { font-weight: 800; }
+.preview-bar bdi { font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="preview-bar" role="note"><div class="wrap">
+    <span><strong>Preview with sample data.</strong> Nothing here is sent to the shop.</span>
+    <span>Test phones: <bdi dir="ltr">70 000 429</bdi> (wait message), <bdi dir="ltr">70 000 500</bdi> (server error, then retry).</span>
+  </div></div>
+  <a class="skip" href="#main" id="skip">Skip to content</a>
+  <header class="top" id="top">
+    <div class="wrap top-row">
+      <a class="brand" href="/" id="brand"><span class="brand-mark" aria-hidden="true">W</span><span class="brand-name">Wallycell</span></a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap"><p class="loading-line">Loading…</p></div>
+  </main>
+  <footer class="foot" id="foot"></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><div class="wrap noscript">This shop needs JavaScript to show products and take orders. Please call the store instead.</div></noscript>
+<script type="module">
+const __mods = {};
+__mods['mock-data'] = (() => {
+// Sample data for the mock API. Shapes follow docs/API-CONTRACT.md.
+// This is test data only: the real page shows whatever the shop publishes.
+
+const PRODUCTS = [
+  { id: '0f8fad5b-d9cb-469f-a165-70867728950e', name: 'iPhone 15 128GB', nameAr: 'آيفون 15 سعة 128 جيغا', category: 'phones', price: { amount: 79900, currency: 'USD' }, stock: 4 },
+  { id: '1a2b3c4d-0001-4a8e-9f7a-3c1d2e4b5a61', name: 'Samsung Galaxy A55', nameAr: 'سامسونج غالاكسي A55', category: 'phones', price: { amount: 38900, currency: 'USD' }, stock: 6 },
+  { id: '1a2b3c4d-0002-4a8e-9f7a-3c1d2e4b5a62', name: 'Redmi Note 13', nameAr: 'ريدمي نوت 13', category: 'phones', price: { amount: 21900, currency: 'USD' }, stock: 0 },
+  { id: '1a2b3c4d-0003-4a8e-9f7a-3c1d2e4b5a63', name: 'iPhone 12 (used, 87% battery)', nameAr: 'آيفون 12 مستعمل، بطارية 87%', category: 'used', price: { amount: 27500, currency: 'USD' }, stock: 1 },
+  { id: '1a2b3c4d-0004-4a8e-9f7a-3c1d2e4b5a64', name: 'USB-C fast charger 25W', nameAr: 'شاحن سريع USB-C بقوة 25 واط', category: 'chargers', price: { amount: 1250, currency: 'USD' }, stock: 30 },
+  { id: '1a2b3c4d-0005-4a8e-9f7a-3c1d2e4b5a65', name: 'Lightning cable 1m', nameAr: null, category: 'cables', price: { amount: 450, currency: 'USD' }, stock: 40 },
+  { id: '1a2b3c4d-0006-4a8e-9f7a-3c1d2e4b5a66', name: 'Wireless earbuds', nameAr: 'سماعات لاسلكية', category: 'headphones', price: { amount: 2900, currency: 'USD' }, stock: 12 },
+  { id: '1a2b3c4d-0007-4a8e-9f7a-3c1d2e4b5a67', name: 'Clear case iPhone 15', nameAr: 'غطاء شفاف لآيفون 15', category: 'cases', price: { amount: 600, currency: 'USD' }, stock: 25 },
+  { id: '1a2b3c4d-0008-4a8e-9f7a-3c1d2e4b5a68', name: 'Screen protector (tempered glass)', nameAr: 'لاصقة حماية للشاشة (زجاج)', category: 'accessories', price: { amount: 300, currency: 'USD' }, stock: 80 },
+  { id: '1a2b3c4d-0009-4a8e-9f7a-3c1d2e4b5a69', name: 'Alfa prepaid card $7.58', nameAr: 'بطاقة ألفا مسبقة الدفع 7.58$', category: 'cards', price: { amount: 850000, currency: 'LBP' }, stock: 50 },
+  { id: '1a2b3c4d-0010-4a8e-9f7a-3c1d2e4b5a70', name: 'touch prepaid card $7.58', nameAr: 'بطاقة تاتش مسبقة الدفع 7.58$', category: 'cards', price: { amount: 850000, currency: 'LBP' }, stock: 50 },
+  { id: '1a2b3c4d-0011-4a8e-9f7a-3c1d2e4b5a71', name: 'Car phone holder', nameAr: 'حامل هاتف للسيارة', category: 'accessories', price: { amount: 1500000, currency: 'LBP' }, stock: 9 },
+  { id: '1a2b3c4d-0012-4a8e-9f7a-3c1d2e4b5a72', name: 'iPad 10th gen 64GB', nameAr: 'آيباد الجيل العاشر 64 جيغا', category: 'tablets', price: { amount: 34900, currency: 'USD' }, stock: 2 },
+  { id: '1a2b3c4d-0013-4a8e-9f7a-3c1d2e4b5a73', name: 'Smart watch sport band', nameAr: 'ساعة ذكية بسوار رياضي', category: 'smartwatches', price: { amount: 4500, currency: 'USD' }, stock: 7 },
+  { id: '1a2b3c4d-0014-4a8e-9f7a-3c1d2e4b5a74', name: 'Power bank 10000mAh', nameAr: 'باور بانك 10000 ملي أمبير', category: 'chargers', price: { amount: 1800, currency: 'USD' }, stock: 15 },
+  { id: '1a2b3c4d-0015-4a8e-9f7a-3c1d2e4b5a75', name: 'Memory card 128GB', nameAr: 'بطاقة ذاكرة 128 جيغا', category: 'storage', price: { amount: 1400, currency: 'USD' }, stock: 20 },
+  // Not active / not priced: never listed, but useful to test 422 answers.
+  { id: '1a2b3c4d-0099-4a8e-9f7a-3c1d2e4b5a99', name: 'Old model (archived)', nameAr: null, category: 'phones', price: { amount: 100, currency: 'USD' }, stock: 5, active: false },
+  { id: '1a2b3c4d-0098-4a8e-9f7a-3c1d2e4b5a98', name: 'New arrival, no price yet', nameAr: null, category: 'phones', price: null, stock: 5 },
+];
+
+const STORE = {
+  version: 3,
+  profile: {
+    name: 'Wallycell',
+    logoUrl: '/uploads/logo.svg',
+    phone: '+961 3 123 456',
+    address: 'Main street, Hamra, Beirut',
+    hours: 'Mon–Sat 9:00–19:00\nSunday closed',
+    whatsapp: '+9613123456',
+    languages: ['en', 'ar'],
+  },
+};
+
+const b = (page, key, en, ar, type = 'text') => {
+  const out = [{ page, key, locale: 'en', type, value: en }];
+  if (ar !== undefined && ar !== null) out.push({ page, key, locale: 'ar', type, value: ar });
+  return out;
+};
+
+const CONTENT = {
+  version: 7,
+  blocks: [
+    ...b('home', 'hero.title', 'Phones, repairs and everything in between', 'هواتف وصيانة وكل ما بينهما'),
+    ...b('home', 'hero.subtitle', 'New and used phones, accessories and prepaid cards in Hamra. Order online and pay when you pick up or on delivery.', 'هواتف جديدة ومستعملة، إكسسوارات وبطاقات تشريج في الحمرا. اطلب أونلاين وادفع عند الاستلام أو التوصيل.'),
+    ...b('home', 'why.title', 'Why Wallycell', 'لماذا Wallycell'),
+    ...b('home', 'why.points', ['Every phone checked and tested before sale', 'Battery health shown on every used phone', 'Same-day screen and battery repairs', 'Pay in dollars or lira'],
+      ['كل هاتف مفحوص قبل البيع', 'صحة البطارية مذكورة لكل هاتف مستعمل', 'تصليح الشاشة والبطارية في اليوم نفسه', 'ادفع بالدولار أو بالليرة'], 'list'),
+    ...b('home', 'repairs.title', 'Broken screen?', 'شاشتك مكسورة؟'),
+    ...b('home', 'repairs.text', 'Bring it in. Most screen and battery repairs are ready the same day.', 'أحضره إلينا. معظم تصليحات الشاشة والبطارية تجهز في اليوم نفسه.'),
+    ...b('home', 'repairs.link', '/p/repairs', '/p/repairs', 'link'),
+    ...b('home', 'repairs.link.label', 'About repairs', 'عن الصيانة'),
+
+    ...b('about', 'title', 'About us', 'من نحن'),
+    ...b('about', 'intro.text', 'Wallycell is a family phone shop in Hamra. We sell new and used phones, accessories and prepaid cards, and we repair phones in our own workshop.', 'Wallycell محل هواتف عائلي في الحمرا. نبيع الهواتف الجديدة والمستعملة والإكسسوارات وبطاقات التشريج، ونصلّح الهواتف في ورشتنا.'),
+    ...b('about', 'visit.title', 'Visit us', 'زورونا'),
+    ...b('about', 'visit.text', 'Main street, Hamra, Beirut. Parking nearby.', null), // no Arabic on purpose: shows the English fallback
+
+    ...b('repairs', 'title', 'Repairs', 'الصيانة'),
+    ...b('repairs', 'list.title', 'What we fix', 'ماذا نصلّح'),
+    ...b('repairs', 'list.items', ['Screens', 'Batteries', 'Charging ports', 'Cameras', 'Software problems'], ['الشاشات', 'البطاريات', 'منافذ الشحن', 'الكاميرات', 'مشاكل البرامج'], 'list'),
+    ...b('repairs', 'call.link', 'tel:+9613123456', 'tel:+9613123456', 'link'),
+    ...b('repairs', 'call.link.label', 'Call to book a repair', 'اتصل لحجز موعد تصليح'),
+
+    ...b('footer', 'note', 'Prices include VAT where it applies.', 'الأسعار تشمل الضريبة حيث تنطبق.'),
+  ],
+};
+
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#13294b"/><path d="M14 20l7 24 7-18 4 10 4-10 7 18 7-24" fill="none" stroke="#ff9a3c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+return { PRODUCTS, STORE, CONTENT, LOGO_SVG };
+})();
+
+__mods['mock-api'] = (() => {
+// The mock of /api/public/* as a plain request handler, with no Node-only APIs,
+// so it runs both behind the dev server (mock-server.js) and inside the
+// single-file preview (preview/wallycell-preview.html), where it answers fetch().
+// Shapes and error codes follow docs/API-CONTRACT.md. Test data only.
+
+const { PRODUCTS, STORE, CONTENT, LOGO_SVG } = __mods['mock-data'];
+
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const CONTROL = /[\u0000-\u001F\u007F]/;
+const CONTROL_BUT_NL = /[\u0000-\u0009\u000B-\u001F\u007F]/;
+
+// Small portable helpers (no Buffer, no node:crypto).
+function hash(text) {
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+    h2 = Math.imul(h2 ^ c, 2246822519) >>> 0;
+  }
+  return h1.toString(36) + h2.toString(36);
+}
+const b64urlEncode = (s) => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64urlDecode = (s) => { if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new Error('bad'); return atob(s.replace(/-/g, '+').replace(/_/g, '/')); };
+const uuid = () => globalThis.crypto.randomUUID();
+
+function createMockApi({ empty = false, pageCap = 50 } = {}) {
+  const stock = new Map(PRODUCTS.map((p) => [p.id, p.stock]));
+  const idem = new Map(); // key -> { fp, status, body }
+  const failedOnce = new Set();
+  const orders = [];
+  const hits = new Map(); // ip|bucket -> [timestamps]
+  const calls = []; // request log for tests
+
+  const publicProduct = (p) => ({ id: p.id, name: p.name, nameAr: p.nameAr, category: p.category, price: p.price, inStock: (stock.get(p.id) || 0) > 0 });
+  const listed = () => PRODUCTS.filter((p) => p.active !== false && p.price);
+
+  function limit(ip, bucket, max, windowMs) {
+    const k = ip + '|' + bucket;
+    const now = Date.now();
+    const arr = (hits.get(k) || []).filter((t) => now - t < windowMs);
+    arr.push(now);
+    hits.set(k, arr);
+    const remaining = Math.max(0, max - arr.length);
+    const reset = Math.ceil((windowMs - (now - arr[0])) / 1000);
+    return { ok: arr.length <= max, max, remaining, reset };
+  }
+
+  function send(res, status, body, headers = {}) {
+    const text = body === undefined ? '' : JSON.stringify(body);
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...headers });
+    res.end(status === 304 ? undefined : text);
+  }
+  const err = (res, status, code, message, details, headers) => send(res, status, { error: details === undefined ? { code, message } : { code, message, details } }, headers);
+
+  function cached(req, res, data, rl) {
+    const text = JSON.stringify(data);
+    const etag = 'W/"' + hash(text) + '"';
+    const headers = { ETag: etag, 'Cache-Control': 'public, max-age=60', ...rl };
+    if (req.headers['if-none-match'] === etag) return send(res, 304, undefined, headers);
+    return send(res, 200, data, headers);
+  }
+
+  const rlHeaders = (r) => ({ 'RateLimit-Limit': String(r.max), 'RateLimit-Remaining': String(r.remaining), 'RateLimit-Reset': String(r.reset) });
+
+  function phoneOk(p) {
+    if (typeof p !== 'string' || /[A-Za-z]/.test(p)) return false;
+    const s = p.replace(/[\s-]/g, '');
+    return /^(\+961|00961)?0?[0-9]{7,8}$/.test(s);
+  }
+
+  function fingerprint(v) {
+    if (Array.isArray(v)) return '[' + v.map(fingerprint).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + fingerprint(v[k])).join(',') + '}';
+    return JSON.stringify(v);
+  }
+
+  function validateBody(b) {
+    const problems = [];
+    const str = (v, path, { min = 0, max, req = false, nl = false } = {}) => {
+      if (v === undefined) { if (req) problems.push({ path, message: 'Required' }); return; }
+      if (typeof v !== 'string') { problems.push({ path, message: 'Expected string' }); return; }
+      if (v.length < min) problems.push({ path, message: 'Too short' });
+      if (max && v.length > max) problems.push({ path, message: 'Too long' });
+      if ((nl ? CONTROL_BUT_NL : CONTROL).test(v)) problems.push({ path, message: 'Control characters' });
+    };
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return [{ path: '', message: 'Expected object' }];
+    if (!b.customer || typeof b.customer !== 'object') problems.push({ path: 'customer', message: 'Required' });
+    else {
+      str(b.customer.name, 'customer.name', { min: 1, max: 200, req: true });
+      if (typeof b.customer.phone !== 'string' || b.customer.phone.length > 32) problems.push({ path: 'customer.phone', message: 'Invalid' });
+      str(b.customer.address, 'customer.address', { max: 500, nl: true });
+    }
+    if (!Array.isArray(b.lines) || b.lines.length < 1 || b.lines.length > 20) problems.push({ path: 'lines', message: '1 to 20 lines' });
+    else b.lines.forEach((l, i) => {
+      if (!l || typeof l.productId !== 'string' || !l.productId || l.productId.length > 64) problems.push({ path: `lines.${i}.productId`, message: 'Invalid' });
+      if (!l || !Number.isInteger(l.qty) || l.qty < 1 || l.qty > 10) problems.push({ path: `lines.${i}.qty`, message: '1 to 10' });
+    });
+    if (b.currency !== 'USD' && b.currency !== 'LBP') problems.push({ path: 'currency', message: 'USD or LBP' });
+    str(b.notes, 'notes', { max: 1000, nl: true });
+    if (b.website !== undefined && (typeof b.website !== 'string' || b.website.length > 200)) problems.push({ path: 'website', message: 'Invalid' });
+    return problems;
+  }
+
+  // req.bodyText (preview) or an async iterable of byte chunks (Node request).
+  async function readBody(req, max) {
+    if (typeof req.bodyText === 'string') {
+      return new TextEncoder().encode(req.bodyText).length > max ? { tooBig: true } : { text: req.bodyText };
+    }
+    const chunks = [];
+    let size = 0;
+    for await (const c of req) {
+      size += c.length;
+      if (size > max) return { tooBig: true };
+      chunks.push(c);
+    }
+    const all = new Uint8Array(size);
+    let at = 0;
+    for (const c of chunks) { all.set(c, at); at += c.length; }
+    return { text: new TextDecoder().decode(all) };
+  }
+
+  async function placeOrder(req, res, ip) {
+    const rlMin = limit(ip, 'orders-min', 10, 60_000);
+    const rlHour = limit(ip, 'orders-hour', 30, 3_600_000);
+    const rl = rlHeaders(rlMin);
+    if (!rlMin.ok || !rlHour.ok) return err(res, 429, 'rate_limited', 'Too many requests, try again later', undefined, { 'Retry-After': String(rlMin.ok ? rlHour.reset : rlMin.reset), ...rl });
+    if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return err(res, 415, 'unsupported_media_type', 'Content-Type must be application/json', undefined, rl);
+    const raw = await readBody(req, 16 * 1024);
+    if (raw.tooBig) return err(res, 413, 'payload_too_large', 'Request body too large', undefined, rl);
+    const key = req.headers['idempotency-key'];
+    if (!key) return err(res, 400, 'idempotency_key_required', 'Idempotency-Key header is required', undefined, rl);
+    if (!UUID_V4.test(key)) return err(res, 400, 'idempotency_key_invalid', 'Idempotency-Key must be a UUID v4', undefined, rl);
+    let body;
+    try { body = JSON.parse(raw.text); } catch { return err(res, 400, 'validation_failed', 'Body is not valid JSON', [], rl); }
+    const problems = validateBody(body);
+    if (problems.length) return err(res, 400, 'validation_failed', 'Invalid request', problems, rl);
+
+    const fp = fingerprint(body);
+    const prev = idem.get(key);
+    if (prev) {
+      if (prev.fp !== fp) return err(res, 422, 'idempotency_conflict', 'Idempotency-Key was used with a different body', undefined, rl);
+      return send(res, prev.status, prev.body, { 'Idempotent-Replay': 'true', ...rl });
+    }
+
+    // Test hook: the first try of a key fails like a crashed server.
+    if (body.customer.phone.replace(/\D/g, '') === '70000500' && !failedOnce.has(key)) {
+      failedOnce.add(key);
+      return err(res, 500, 'internal', 'Internal error', undefined, rl);
+    }
+    if (body.customer.phone.replace(/\D/g, '') === '70000429') {
+      return err(res, 429, 'rate_limited', 'Too many requests, try again later', undefined, { 'Retry-After': '5', ...rl, 'RateLimit-Remaining': '0' });
+    }
+
+    if (body.website) return err(res, 422, 'rejected', 'Rejected', undefined, rl);
+    if (!phoneOk(body.customer.phone)) return err(res, 422, 'invalid_phone', 'Phone number is not valid', undefined, rl);
+    const seen = new Set();
+    for (const l of body.lines) {
+      if (seen.has(l.productId)) return err(res, 422, 'duplicate_line', 'Product listed twice', { productId: l.productId }, rl);
+      seen.add(l.productId);
+    }
+    const lines = [];
+    for (const l of body.lines) {
+      const p = PRODUCTS.find((x) => x.id === l.productId && x.active !== false);
+      if (!p) return err(res, 422, 'unknown_product', 'Unknown product', { productId: l.productId }, rl);
+      if (!p.price) return err(res, 422, 'unpriced_product', 'Product has no price', { productId: l.productId }, rl);
+      if (p.price.currency !== body.currency) return err(res, 422, 'currency_mismatch', 'Product is not priced in the requested currency', { productId: l.productId }, rl);
+      lines.push({ p, qty: l.qty });
+    }
+    for (const { p, qty } of lines) {
+      if ((stock.get(p.id) || 0) < qty) return err(res, 409, 'out_of_stock', 'Product is out of stock', { productId: p.id }, rl);
+    }
+    const phoneKey = body.customer.phone.replace(/\D/g, '').replace(/^(00961|961)/, '').replace(/^0/, '');
+    if (orders.filter((o) => o.phoneKey === phoneKey && o.status === 'new').length >= 3) {
+      return err(res, 429, 'too_many_open_orders', 'Too many open orders for this phone', undefined, rl);
+    }
+    for (const { p, qty } of lines) stock.set(p.id, stock.get(p.id) - qty);
+    const number = orders.length + 1;
+    const outLines = lines.map(({ p, qty }) => ({ productId: p.id, name: p.name, qty, unitPrice: { ...p.price }, lineTotal: { amount: p.price.amount * qty, currency: p.price.currency } }));
+    const order = {
+      id: uuid(),
+      number,
+      reference: 'W-' + String(number).padStart(6, '0'),
+      status: 'new',
+      currency: body.currency,
+      total: { amount: outLines.reduce((s, l) => s + l.lineTotal.amount, 0), currency: body.currency },
+      lines: outLines,
+      createdAt: new Date().toISOString(),
+    };
+    orders.push({ ...order, phoneKey, request: body });
+    idem.set(key, { fp, status: 201, body: order });
+    return send(res, 201, order, rl);
+  }
+
+  // Answers one request on res (writeHead/setHeader/end). Returns false if the path is not the API's.
+  async function handle(req, res, { ip = 'local' } = {}) {
+    const url = new URL(req.url, 'http://x');
+    const p = url.pathname;
+    if (!p.startsWith('/api/') && !p.startsWith('/uploads/')) return false;
+    calls.push({ method: req.method, path: p + url.search, headers: { ...req.headers }, at: Date.now() });
+    if (p === '/uploads/logo.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); res.end(LOGO_SVG); return true; }
+    if (p.startsWith('/uploads/')) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found'); return true; }
+    await route();
+    return true;
+
+    async function route() {
+      if (p === '/api/public/orders') {
+        if (req.method !== 'POST') return err(res, 405, 'method_not_allowed', 'Method not allowed');
+        return await placeOrder(req, res, ip);
+      }
+      if (req.method !== 'GET' && req.method !== 'HEAD') return err(res, 405, 'method_not_allowed', 'Method not allowed');
+      const rl = limit(ip, 'reads', 120, 60_000);
+      const rlh = rlHeaders(rl);
+      if (!rl.ok) return err(res, 429, 'rate_limited', 'Too many requests, try again later', undefined, { 'Retry-After': String(rl.reset), ...rlh });
+
+      if (p === '/api/public/store') return cached(req, res, empty ? { version: 0, profile: null } : STORE, rlh);
+      if (p === '/api/public/content') return cached(req, res, empty ? { version: 0, blocks: [] } : CONTENT, rlh);
+      if (p === '/api/public/products') {
+        const q = url.searchParams;
+        const search = q.get('search');
+        const category = q.get('category');
+        const lim = q.has('limit') ? Number(q.get('limit')) : 24;
+        if (!Number.isInteger(lim) || lim < 1 || lim > 50) return err(res, 400, 'validation_failed', 'limit must be 1 to 50', [{ path: 'limit' }], rlh);
+        if ((search !== null && (search.length < 1 || search.length > 100)) || (category !== null && (category.length < 1 || category.length > 100))) return err(res, 400, 'validation_failed', 'Invalid query', [], rlh);
+        let offset = 0;
+        if (q.has('cursor')) {
+          const c = q.get('cursor');
+          try {
+            if (c.length > 32) throw new Error('long');
+            offset = JSON.parse(b64urlDecode(c)).o;
+            if (!Number.isInteger(offset) || offset < 0) throw new Error('bad');
+          } catch { return err(res, 400, 'invalid_cursor', 'Invalid cursor', undefined, rlh); }
+        }
+        let items = empty ? [] : listed();
+        if (search) { const s = search.toLowerCase(); items = items.filter((x) => x.name.toLowerCase().includes(s) || (x.nameAr || '').includes(search)); }
+        if (category) items = items.filter((x) => x.category === category);
+        const size = Math.min(lim, pageCap); // pageCap lets tests see several pages
+        const page = items.slice(offset, offset + size).map(publicProduct);
+        const next = offset + size < items.length ? b64urlEncode(JSON.stringify({ o: offset + size })) : null;
+        return cached(req, res, { items: page, nextCursor: next }, rlh);
+      }
+      const m = /^\/api\/public\/products\/([^/]{1,64})$/.exec(p);
+      if (m) {
+        const id = decodeURIComponent(m[1]);
+        const prod = empty ? null : listed().find((x) => x.id === id);
+        if (!prod) return err(res, 404, 'not_found', 'Not found', undefined, rlh);
+        return cached(req, res, publicProduct(prod), rlh);
+      }
+      return err(res, 404, 'not_found', 'Not found', undefined, rlh);
+    }
+  }
+
+  return { handle, orders, calls, stock, reset() { orders.length = 0; calls.length = 0; idem.clear(); hits.clear(); failedOnce.clear(); for (const p of PRODUCTS) stock.set(p.id, p.stock); } };
+}
+
+return { createMockApi };
+})();
+
+(() => {
+// Preview only: answer the API from the built-in mock instead of the network.
+const { createMockApi } = __mods['mock-api'];
+const BASE = 'https://api.preview.invalid';
+globalThis.WALLYCELL_PREVIEW = { apiBase: BASE, assets: { '/uploads/logo.svg': "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTgiIGZpbGw9IiMxMzI5NGIiLz48cGF0aCBkPSJNMTQgMjBsNyAyNCA3LTE4IDQgMTAgNC0xMCA3IDE4IDctMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmOWEzYyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" } };
+const mock = createMockApi({});
+const realFetch = globalThis.fetch.bind(globalThis);
+globalThis.fetch = async (input, init = {}) => {
+  const url = typeof input === 'string' ? input : input.url;
+  if (!url.startsWith(BASE)) return realFetch(input, init);
+  await new Promise((r) => setTimeout(r, 120 + Math.random() * 180)); // feel like a network
+  const headers = {};
+  for (const [k, v] of Object.entries(init.headers || {})) headers[k.toLowerCase()] = String(v);
+  const req = { method: init.method || 'GET', url: url.slice(BASE.length), headers, bodyText: typeof init.body === 'string' ? init.body : '' };
+  let status = 200; let body = ''; const out = {};
+  const res = {
+    headersSent: false,
+    setHeader(k, v) { out[k] = String(v); },
+    writeHead(s, h) { status = s; for (const [k, v] of Object.entries(h || {})) out[k] = String(v); this.headersSent = true; },
+    end(b) { body = b == null ? '' : String(b); },
+  };
+  await mock.handle(req, res, { ip: 'preview' });
+  return new Response(status === 304 || status === 204 || body === '' ? null : body, { status, headers: out });
+};
+})();
+
+__mods['money'] = (() => {
+// Money is { amount, currency } with amount as an integer in the smallest unit.
+// USD has 2 decimals (1250 = $12.50). LBP has none (150000 = 150,000 LBP).
+// No floating point maths here: cents are split off as digits of a string.
+
+const CURRENCIES = ['USD', 'LBP'];
+
+function isMoney(m) {
+  return !!m && CURRENCIES.includes(m.currency) && Number.isSafeInteger(m.amount) && m.amount >= 0;
+}
+
+function group(digits) {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+// The number part only, e.g. "12.50" or "150,000".
+function formatAmount(m) {
+  if (!isMoney(m)) return '';
+  const s = String(m.amount);
+  if (m.currency === 'USD') {
+    const p = s.padStart(3, '0');
+    return group(p.slice(0, -2)) + '.' + p.slice(-2);
+  }
+  return group(s);
+}
+
+// Full display text. The currency is always shown next to the amount.
+function formatMoney(m, lang = 'en') {
+  if (!isMoney(m)) return '';
+  const n = formatAmount(m);
+  if (m.currency === 'USD') return '$' + n;
+  return lang === 'ar' ? n + ' ل.ل.' : n + ' LBP';
+}
+
+// amount × qty, still an integer. Returns null if it would not be safe.
+function multiply(m, qty) {
+  if (!isMoney(m) || !Number.isSafeInteger(qty) || qty < 0) return null;
+  const amount = m.amount * qty;
+  return Number.isSafeInteger(amount) ? { amount, currency: m.currency } : null;
+}
+
+// Sum of money values that all share one currency. Null if they mix or overflow.
+function sum(list, currency) {
+  let amount = 0;
+  for (const m of list) {
+    if (!isMoney(m) || m.currency !== currency) return null;
+    amount += m.amount;
+    if (!Number.isSafeInteger(amount)) return null;
+  }
+  return { amount, currency };
+}
+
+return { CURRENCIES, isMoney, formatAmount, formatMoney, multiply, sum };
+})();
+
+__mods['i18n'] = (() => {
+// Interface strings in English and Arabic. Each entry is a whole sentence or label,
+// never glued together from pieces. {name} placeholders hold numbers, prices or names only.
+
+const STRINGS = {
+  en: {
+    'site.fallbackName': 'Wallycell',
+    'nav.home': 'Home',
+    'nav.products': 'Products',
+    'nav.cart': 'Cart',
+    'nav.menu': 'Menu',
+    'nav.skip': 'Skip to content',
+    'lang.switch': 'العربية',
+    'lang.switchLabel': 'Switch to Arabic',
+    'cart.count': 'Cart, {n} items',
+    'cart.countOne': 'Cart, 1 item',
+    'cart.countZero': 'Cart, empty',
+
+    'home.title': 'Phones, accessories and repairs',
+    'home.featured': 'In the shop',
+    'home.seeAll': 'See all products',
+    'home.visit': 'Visit or contact us',
+
+    'store.hours': 'Opening hours',
+    'store.address': 'Address',
+    'store.phone': 'Phone',
+    'store.whatsapp': 'WhatsApp',
+    'store.callUs': 'Call the store',
+    'store.chat': 'Chat on WhatsApp',
+
+    'products.title': 'Products',
+    'products.search': 'Search products',
+    'products.searchPlaceholder': 'Search by name',
+    'products.allCategories': 'All',
+    'products.categories': 'Categories',
+    'products.loadMore': 'Load more',
+    'products.loading': 'Loading products…',
+    'products.none': 'No products found.',
+    'products.noneFor': 'No products match “{q}”.',
+    'products.empty': 'There are no products to show yet.',
+    'products.endOfList': 'That is everything.',
+    'product.inStock': 'In stock',
+    'product.outOfStock': 'Out of stock',
+    'product.add': 'Add to cart',
+    'product.added': 'Added to cart.',
+    'product.qty': 'Quantity',
+    'product.back': 'Back to products',
+    'product.notFound': 'This product is not available.',
+    'product.noImage': 'No photo yet',
+    'product.priceNote': 'The final price is confirmed when you place the order.',
+    'product.otherCurrency': 'Your cart is in {cur}. This product is priced in {other}, so it needs a separate order.',
+    'product.maxQty': 'You can order up to 10 of each product.',
+    'product.maxLines': 'An order can have up to 20 different products.',
+    'product.viewCart': 'View cart',
+
+    'cart.title': 'Your cart',
+    'cart.empty': 'Your cart is empty.',
+    'cart.browse': 'Browse products',
+    'cart.remove': 'Remove',
+    'cart.removeItem': 'Remove {name}',
+    'cart.decrease': 'One less',
+    'cart.increase': 'One more',
+    'cart.currencyNote': 'This cart is in {cur}. Products priced in the other currency need a separate order.',
+    'cart.previewTotal': 'Estimated total',
+    'cart.previewNote': 'This is a preview. The store confirms the final total when you place the order.',
+    'cart.checkout': 'Continue to order',
+    'cart.clear': 'Empty cart',
+    'cart.unavailable': 'No longer available',
+    'cart.outOfStock': 'Out of stock now',
+    'cart.priceChanged': 'Price updated',
+    'cart.fixFirst': 'Remove the items that are not available before you continue.',
+    'cart.checking': 'Checking prices and stock…',
+
+    'checkout.title': 'Place your order',
+    'checkout.intro': 'Pay when you pick up or on delivery. The store calls you to confirm.',
+    'checkout.name': 'Your name',
+    'checkout.phone': 'Phone number',
+    'checkout.phoneHint': 'For example 03 123 456 or +961 3 123 456',
+    'checkout.address': 'Delivery address',
+    'checkout.optional': 'optional',
+    'checkout.addressHint': 'Leave empty to pick up from the shop.',
+    'checkout.notes': 'Notes for the store',
+    'checkout.submit': 'Send order',
+    'checkout.sending': 'Sending your order…',
+    'checkout.retrying': 'Connection problem. Trying again…',
+    'checkout.summary': 'Order summary',
+    'checkout.backToCart': 'Edit cart',
+    'checkout.nameRequired': 'Please enter your name.',
+    'checkout.nameTooLong': 'The name is too long.',
+    'checkout.phoneRequired': 'Please enter your phone number.',
+    'checkout.phoneInvalid': 'Please enter a Lebanese number like 03 123 456 or +961 3 123 456.',
+    'checkout.tooLong': 'This is too long.',
+    'checkout.honeypot': 'Leave this field empty',
+    'checkout.wait': 'Too many tries from your network. Please wait {n} seconds and send again.',
+    'checkout.waitDone': 'You can send the order again now.',
+
+    'done.title': 'Thank you, your order is in',
+    'done.reference': 'Order reference',
+    'done.total': 'Total',
+    'done.next': 'The store will call you to confirm the order. Keep this reference.',
+    'done.again': 'Continue shopping',
+    'done.missing': 'There is no recent order to show.',
+    'done.replay': 'This order was already received. Nothing was sent twice.',
+
+    'page.notFound': 'Page not found',
+    'page.notFoundText': 'This page does not exist.',
+    'page.goHome': 'Go to the home page',
+
+    'state.loading': 'Loading…',
+    'state.retry': 'Try again',
+    'state.waitRetry': 'Too many requests. Trying again in {n} seconds.',
+
+    'err.network': 'Could not reach the store. Check your connection and try again.',
+    'err.orderNetwork': 'Could not reach the store. Press Send order again: the same order is reused, so it is never placed twice.',
+    'err.out_of_stock': '{name} is out of stock and was removed from your cart.',
+    'err.out_of_stock_generic': 'A product is out of stock and was removed from your cart.',
+    'err.unknown_product': '{name} is no longer sold and was removed from your cart.',
+    'err.unknown_product_generic': 'A product is no longer sold and was removed from your cart.',
+    'err.currency_mismatch': 'Your cart mixes dollars and lira. Please order them separately.',
+    'err.unpriced_product': '{name} has no price yet and was removed from your cart.',
+    'err.unpriced_product_generic': 'A product has no price yet and was removed from your cart.',
+    'err.duplicate_line': 'A product was listed twice. Please check your cart.',
+    'err.invalid_phone': 'The store could not accept this phone number. Please check it.',
+    'err.validation_failed': 'Some details are not valid. Please check the form.',
+    'err.too_many_open_orders': 'You already have 3 orders waiting. Please call the store to add to them.',
+    'err.rate_limited': 'Too many tries from your network. Please wait {n} seconds.',
+    'err.rejected': 'The order could not be sent. If your browser filled in extra fields, clear them and try again.',
+    'err.payload_too_large': 'The notes are too long. Please shorten them.',
+    'err.idempotency_conflict': 'The order changed while sending. Please press Send order again.',
+    'err.generic': 'Something went wrong. Please try again.',
+    'err.server': 'The store system had a problem. Please try again in a moment.',
+
+    'footer.rights': 'Prices and stock come from the shop system and can change.',
+    'footer.pages': 'Pages',
+
+    'cat.phones': 'Phones', 'cat.accessories': 'Accessories', 'cat.tablets': 'Tablets', 'cat.chargers': 'Chargers',
+    'cat.cables': 'Cables', 'cat.cases': 'Cases', 'cat.headphones': 'Headphones', 'cat.audio': 'Audio',
+    'cat.laptops': 'Laptops', 'cat.watches': 'Watches', 'cat.smartwatches': 'Smart watches', 'cat.gaming': 'Gaming',
+    'cat.cards': 'Cards', 'cat.storage': 'Storage', 'cat.used': 'Used phones',
+  },
+  ar: {
+    'site.fallbackName': 'Wallycell',
+    'nav.home': 'الرئيسية',
+    'nav.products': 'المنتجات',
+    'nav.cart': 'السلة',
+    'nav.menu': 'القائمة',
+    'nav.skip': 'انتقل إلى المحتوى',
+    'lang.switch': 'English',
+    'lang.switchLabel': 'التبديل إلى الإنجليزية',
+    'cart.count': 'السلة، {n} قطع',
+    'cart.countOne': 'السلة، قطعة واحدة',
+    'cart.countZero': 'السلة فارغة',
+
+    'home.title': 'هواتف وإكسسوارات وصيانة',
+    'home.featured': 'في المحل',
+    'home.seeAll': 'كل المنتجات',
+    'home.visit': 'زورونا أو تواصلوا معنا',
+
+    'store.hours': 'أوقات العمل',
+    'store.address': 'العنوان',
+    'store.phone': 'الهاتف',
+    'store.whatsapp': 'واتساب',
+    'store.callUs': 'اتصل بالمحل',
+    'store.chat': 'راسلنا على واتساب',
+
+    'products.title': 'المنتجات',
+    'products.search': 'ابحث عن منتج',
+    'products.searchPlaceholder': 'ابحث بالاسم',
+    'products.allCategories': 'الكل',
+    'products.categories': 'الفئات',
+    'products.loadMore': 'عرض المزيد',
+    'products.loading': 'جارٍ تحميل المنتجات…',
+    'products.none': 'لا توجد منتجات.',
+    'products.noneFor': 'لا توجد منتجات تطابق «{q}».',
+    'products.empty': 'لا توجد منتجات للعرض بعد.',
+    'products.endOfList': 'هذه كل المنتجات.',
+    'product.inStock': 'متوفر',
+    'product.outOfStock': 'غير متوفر',
+    'product.add': 'أضف إلى السلة',
+    'product.added': 'تمت الإضافة إلى السلة.',
+    'product.qty': 'الكمية',
+    'product.back': 'العودة إلى المنتجات',
+    'product.notFound': 'هذا المنتج غير متاح.',
+    'product.noImage': 'لا صورة بعد',
+    'product.priceNote': 'يتأكد السعر النهائي عند إرسال الطلب.',
+    'product.otherCurrency': 'سلتك بعملة {cur}. هذا المنتج مسعّر بعملة {other}، لذلك يحتاج إلى طلب منفصل.',
+    'product.maxQty': 'يمكنك طلب 10 قطع كحد أقصى من كل منتج.',
+    'product.maxLines': 'يمكن أن يحتوي الطلب على 20 منتجاً مختلفاً كحد أقصى.',
+    'product.viewCart': 'عرض السلة',
+
+    'cart.title': 'سلتك',
+    'cart.empty': 'سلتك فارغة.',
+    'cart.browse': 'تصفح المنتجات',
+    'cart.remove': 'إزالة',
+    'cart.removeItem': 'إزالة {name}',
+    'cart.decrease': 'أنقص واحدة',
+    'cart.increase': 'زد واحدة',
+    'cart.currencyNote': 'هذه السلة بعملة {cur}. المنتجات المسعّرة بالعملة الأخرى تحتاج إلى طلب منفصل.',
+    'cart.previewTotal': 'المجموع التقريبي',
+    'cart.previewNote': 'هذا تقدير فقط. يؤكد المحل المجموع النهائي عند إرسال الطلب.',
+    'cart.checkout': 'متابعة الطلب',
+    'cart.clear': 'إفراغ السلة',
+    'cart.unavailable': 'لم يعد متاحاً',
+    'cart.outOfStock': 'نفد الآن',
+    'cart.priceChanged': 'تم تحديث السعر',
+    'cart.fixFirst': 'أزل المنتجات غير المتاحة قبل المتابعة.',
+    'cart.checking': 'جارٍ التحقق من الأسعار والتوفر…',
+
+    'checkout.title': 'أرسل طلبك',
+    'checkout.intro': 'الدفع عند الاستلام من المحل أو عند التوصيل. سيتصل بك المحل للتأكيد.',
+    'checkout.name': 'اسمك',
+    'checkout.phone': 'رقم الهاتف',
+    'checkout.phoneHint': 'مثلاً 03 123 456 أو ‎+961 3 123 456',
+    'checkout.address': 'عنوان التوصيل',
+    'checkout.optional': 'اختياري',
+    'checkout.addressHint': 'اتركه فارغاً للاستلام من المحل.',
+    'checkout.notes': 'ملاحظات للمحل',
+    'checkout.submit': 'أرسل الطلب',
+    'checkout.sending': 'جارٍ إرسال طلبك…',
+    'checkout.retrying': 'مشكلة في الاتصال. نحاول مجدداً…',
+    'checkout.summary': 'ملخص الطلب',
+    'checkout.backToCart': 'تعديل السلة',
+    'checkout.nameRequired': 'الرجاء إدخال اسمك.',
+    'checkout.nameTooLong': 'الاسم طويل جداً.',
+    'checkout.phoneRequired': 'الرجاء إدخال رقم هاتفك.',
+    'checkout.phoneInvalid': 'الرجاء إدخال رقم لبناني مثل 03 123 456 أو ‎+961 3 123 456.',
+    'checkout.tooLong': 'النص طويل جداً.',
+    'checkout.honeypot': 'اترك هذا الحقل فارغاً',
+    'checkout.wait': 'محاولات كثيرة من شبكتك. الرجاء الانتظار {n} ثانية ثم الإرسال مجدداً.',
+    'checkout.waitDone': 'يمكنك إرسال الطلب الآن.',
+
+    'done.title': 'شكراً، وصلنا طلبك',
+    'done.reference': 'رقم الطلب',
+    'done.total': 'المجموع',
+    'done.next': 'سيتصل بك المحل لتأكيد الطلب. احتفظ برقم الطلب.',
+    'done.again': 'متابعة التسوق',
+    'done.missing': 'لا يوجد طلب حديث لعرضه.',
+    'done.replay': 'هذا الطلب وصل من قبل. لم يُرسل مرتين.',
+
+    'page.notFound': 'الصفحة غير موجودة',
+    'page.notFoundText': 'هذه الصفحة غير موجودة.',
+    'page.goHome': 'الذهاب إلى الصفحة الرئيسية',
+
+    'state.loading': 'جارٍ التحميل…',
+    'state.retry': 'حاول مجدداً',
+    'state.waitRetry': 'طلبات كثيرة. نحاول مجدداً بعد {n} ثانية.',
+
+    'err.network': 'تعذر الاتصال بالمحل. تحقق من الاتصال وحاول مجدداً.',
+    'err.orderNetwork': 'تعذر الاتصال بالمحل. اضغط «أرسل الطلب» مجدداً: يُعاد استخدام الطلب نفسه فلا يُرسل مرتين.',
+    'err.out_of_stock': '{name} غير متوفر وأُزيل من سلتك.',
+    'err.out_of_stock_generic': 'أحد المنتجات غير متوفر وأُزيل من سلتك.',
+    'err.unknown_product': '{name} لم يعد يُباع وأُزيل من سلتك.',
+    'err.unknown_product_generic': 'أحد المنتجات لم يعد يُباع وأُزيل من سلتك.',
+    'err.currency_mismatch': 'سلتك تجمع الدولار والليرة. الرجاء طلبها بشكل منفصل.',
+    'err.unpriced_product': '{name} ليس له سعر بعد وأُزيل من سلتك.',
+    'err.unpriced_product_generic': 'أحد المنتجات ليس له سعر بعد وأُزيل من سلتك.',
+    'err.duplicate_line': 'تكرر أحد المنتجات. الرجاء مراجعة السلة.',
+    'err.invalid_phone': 'لم يقبل المحل رقم الهاتف هذا. الرجاء التحقق منه.',
+    'err.validation_failed': 'بعض المعلومات غير صحيحة. الرجاء مراجعة النموذج.',
+    'err.too_many_open_orders': 'لديك 3 طلبات قيد الانتظار. الرجاء الاتصال بالمحل للإضافة إليها.',
+    'err.rate_limited': 'محاولات كثيرة من شبكتك. الرجاء الانتظار {n} ثانية.',
+    'err.rejected': 'تعذر إرسال الطلب. إذا ملأ المتصفح حقولاً إضافية تلقائياً، امسحها وحاول مجدداً.',
+    'err.payload_too_large': 'الملاحظات طويلة جداً. الرجاء اختصارها.',
+    'err.idempotency_conflict': 'تغيّر الطلب أثناء الإرسال. الرجاء الضغط على «أرسل الطلب» مجدداً.',
+    'err.generic': 'حدث خطأ. الرجاء المحاولة مجدداً.',
+    'err.server': 'حدثت مشكلة في نظام المحل. الرجاء المحاولة بعد قليل.',
+
+    'footer.rights': 'الأسعار والتوفر من نظام المحل وقد تتغير.',
+    'footer.pages': 'الصفحات',
+
+    'cat.phones': 'هواتف', 'cat.accessories': 'إكسسوارات', 'cat.tablets': 'أجهزة لوحية', 'cat.chargers': 'شواحن',
+    'cat.cables': 'كابلات', 'cat.cases': 'أغطية', 'cat.headphones': 'سماعات', 'cat.audio': 'صوتيات',
+    'cat.laptops': 'حواسيب محمولة', 'cat.watches': 'ساعات', 'cat.smartwatches': 'ساعات ذكية', 'cat.gaming': 'ألعاب',
+    'cat.cards': 'بطاقات', 'cat.storage': 'ذاكرة وتخزين', 'cat.used': 'هواتف مستعملة',
+  },
+};
+
+const LANGS = ['en', 'ar'];
+
+function has(lang, key) {
+  return Object.prototype.hasOwnProperty.call(STRINGS[lang] || {}, key);
+}
+
+function t(lang, key, vars) {
+  const table = STRINGS[lang] || STRINGS.en;
+  let s = has(lang, key) ? table[key] : STRINGS.en[key];
+  if (s === undefined) return key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : String(vars[k])));
+  return s;
+}
+
+// Category ids come from the shop system. Known ones get a label; others show as sent.
+function categoryLabel(lang, id) {
+  if (!id) return '';
+  const key = 'cat.' + String(id).toLowerCase();
+  return has(lang, key) ? t(lang, key) : String(id);
+}
+
+function cartCountLabel(lang, n) {
+  if (n === 0) return t(lang, 'cart.countZero');
+  if (n === 1) return t(lang, 'cart.countOne');
+  return t(lang, 'cart.count', { n });
+}
+
+const _strings = STRINGS; // for tests
+
+return { LANGS, has, t, categoryLabel, cartCountLabel, _strings };
+})();
+
+__mods['api'] = (() => {
+// Client for the public API (/api/public/* only). Anonymous: no cookies, no credentials.
+// GETs keep the ETag and data; within max-age they are reused, after that they are
+// revalidated with If-None-Match and a 304 keeps the saved copy.
+
+class ApiError extends Error {
+  constructor({ status, code, message, details, retryAfter }) {
+    super(message || code);
+    this.name = 'ApiError';
+    this.status = status; // 0 means no answer (network error)
+    this.code = code;
+    this.details = details;
+    this.retryAfter = retryAfter; // seconds, or null
+  }
+  get retryable() {
+    // No answer, or a server failure: safe to send again with the same Idempotency-Key.
+    return this.status === 0 || this.status >= 500;
+  }
+}
+
+function parseRetryAfter(value) {
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  if (Number.isFinite(n) && n >= 0) return Math.ceil(n);
+  const when = Date.parse(value);
+  if (Number.isFinite(when)) return Math.max(0, Math.ceil((when - Date.now()) / 1000));
+  return null;
+}
+
+function parseMaxAge(cacheControl) {
+  const m = /max-age=(\d+)/i.exec(cacheControl || '');
+  return m && !/no-cache|no-store/i.test(cacheControl) ? Number(m[1]) : 0;
+}
+
+async function readError(res) {
+  let body = null;
+  try { body = await res.json(); } catch { /* not JSON */ }
+  const e = body && body.error;
+  return new ApiError({
+    status: res.status,
+    code: (e && typeof e.code === 'string' && e.code) || (res.status >= 500 ? 'internal' : 'http_' + res.status),
+    message: e && e.message,
+    details: e && e.details,
+    retryAfter: parseRetryAfter(res.headers.get('Retry-After')),
+  });
+}
+
+const CACHE_KEY = 'wallycell.api.cache.v1';
+
+function createApi({ base, fetchImpl = globalThis.fetch.bind(globalThis), storage = null, now = () => Date.now() }) {
+  const root = String(base || '').replace(/\/+$/, '');
+  const cache = new Map();
+  try {
+    const saved = storage && JSON.parse(storage.getItem(CACHE_KEY) || 'null');
+    if (saved && typeof saved === 'object') for (const [k, v] of Object.entries(saved)) cache.set(k, v);
+  } catch { /* ignore broken cache */ }
+
+  function persist() {
+    if (!storage) return;
+    try {
+      // Keep the newest 60 entries so sessionStorage stays small.
+      const entries = [...cache.entries()].sort((a, b) => b[1].at - a[1].at).slice(0, 60);
+      storage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
+    } catch { /* quota: ignore */ }
+  }
+
+  async function get(path) {
+    const hit = cache.get(path);
+    if (hit && now() - hit.at < hit.maxAge * 1000) return hit.data;
+    const headers = { Accept: 'application/json' };
+    if (hit && hit.etag) headers['If-None-Match'] = hit.etag;
+    let res;
+    try {
+      res = await fetchImpl(root + path, { method: 'GET', headers, credentials: 'omit', mode: 'cors' });
+    } catch (err) {
+      throw new ApiError({ status: 0, code: 'network', message: String(err && err.message || err) });
+    }
+    if (res.status === 304 && hit) {
+      hit.at = now();
+      hit.maxAge = parseMaxAge(res.headers.get('Cache-Control')) || hit.maxAge;
+      hit.etag = res.headers.get('ETag') || hit.etag;
+      persist();
+      return hit.data;
+    }
+    if (!res.ok) throw await readError(res);
+    const data = await res.json();
+    const etag = res.headers.get('ETag');
+    const maxAge = parseMaxAge(res.headers.get('Cache-Control'));
+    if (etag || maxAge) {
+      cache.set(path, { data, etag, maxAge, at: now() });
+      persist();
+    }
+    return data;
+  }
+
+  function query(params) {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') q.set(k, String(v));
+    const s = q.toString();
+    return s ? '?' + s : '';
+  }
+
+  return {
+    base: root,
+    store: () => get('/api/public/store'),
+    content: () => get('/api/public/content'),
+    products: ({ search, category, limit = 24, cursor } = {}) => get('/api/public/products' + query({ search, category, limit, cursor })),
+    product: (id) => get('/api/public/products/' + encodeURIComponent(id)),
+
+    // One POST. The caller owns the Idempotency-Key and reuses it on retry.
+    async placeOrder(body, idempotencyKey) {
+      let res;
+      try {
+        res = await fetchImpl(root + '/api/public/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'Idempotency-Key': idempotencyKey },
+          body: JSON.stringify(body),
+          credentials: 'omit',
+          mode: 'cors',
+        });
+      } catch (err) {
+        throw new ApiError({ status: 0, code: 'network', message: String(err && err.message || err) });
+      }
+      if (!res.ok) throw await readError(res);
+      let order;
+      try { order = await res.json(); } catch {
+        throw new ApiError({ status: res.status, code: 'internal', message: 'Bad response body' });
+      }
+      return { order, replay: res.headers.get('Idempotent-Replay') === 'true' };
+    },
+
+    resolve(path) {
+      // logoUrl and image blocks can be paths on the API host.
+      return resolveAssetUrl(root, path);
+    },
+  };
+}
+
+function resolveAssetUrl(root, value) {
+  if (typeof value !== 'string' || !value) return null;
+  if (/^https?:\/\//i.test(value)) return value;
+  if (value.startsWith('/') && !value.startsWith('//')) return root + value;
+  return null;
+}
+
+return { ApiError, parseRetryAfter, createApi, resolveAssetUrl };
+})();
+
+__mods['cart'] = (() => {
+// Cart rules. A cart holds one currency only (the API rejects mixed carts with
+// 422 currency_mismatch), at most 20 lines and 1 to 10 of each product.
+// The saved price is only for the preview; the server prices the order itself.
+
+const { isMoney, multiply, sum } = __mods['money'];
+
+const MAX_QTY = 10;
+const MAX_LINES = 20;
+const KEY = 'wallycell.cart.v1';
+
+function emptyCart() {
+  return { currency: null, lines: [] };
+}
+
+function snapshot(p) {
+  return { name: String(p.name || ''), nameAr: p.nameAr || null, category: p.category || null, price: isMoney(p.price) ? { ...p.price } : null, inStock: !!p.inStock };
+}
+
+// Why a product cannot be added, or null if it can.
+function addBlocker(cart, product, qty = 1) {
+  if (!product || !isMoney(product.price)) return 'unpriced';
+  if (!product.inStock) return 'out_of_stock';
+  if (cart.currency && cart.currency !== product.price.currency) return 'currency_mismatch';
+  const line = cart.lines.find((l) => l.id === product.id);
+  if (!line && cart.lines.length >= MAX_LINES) return 'max_lines';
+  if ((line ? line.qty : 0) + qty > MAX_QTY) return 'max_qty';
+  return null;
+}
+
+function add(cart, product, qty = 1) {
+  const why = addBlocker(cart, product, qty);
+  if (why) return { cart, error: why };
+  const lines = cart.lines.map((l) => ({ ...l }));
+  const line = lines.find((l) => l.id === product.id);
+  if (line) { line.qty += qty; line.item = snapshot(product); }
+  else lines.push({ id: product.id, qty, item: snapshot(product) });
+  return { cart: { currency: product.price.currency, lines }, error: null };
+}
+
+function setQty(cart, id, qty) {
+  const q = Math.max(1, Math.min(MAX_QTY, Math.trunc(Number(qty)) || 1));
+  return { ...cart, lines: cart.lines.map((l) => (l.id === id ? { ...l, qty: q } : l)) };
+}
+
+function remove(cart, id) {
+  const lines = cart.lines.filter((l) => l.id !== id);
+  return { currency: lines.length ? cart.currency : null, lines };
+}
+
+// Refresh a line from a fresh product read. `product` null means 404 (gone).
+function refresh(cart, id, product) {
+  return {
+    ...cart,
+    lines: cart.lines.map((l) => {
+      if (l.id !== id) return l;
+      if (!product) return { ...l, gone: true };
+      const changed = l.item.price && isMoney(product.price) && l.item.price.amount !== product.price.amount;
+      return { ...l, gone: false, item: snapshot(product), priceChanged: !!(l.priceChanged || changed) };
+    }),
+  };
+}
+
+// A line that cannot be ordered as it is.
+function lineProblem(cart, l) {
+  if (l.gone) return 'gone';
+  if (!isMoney(l.item.price)) return 'unpriced';
+  if (l.item.price.currency !== cart.currency) return 'currency_mismatch';
+  if (!l.item.inStock) return 'out_of_stock';
+  return null;
+}
+
+function count(cart) {
+  return cart.lines.reduce((n, l) => n + l.qty, 0);
+}
+
+function previewTotal(cart) {
+  if (!cart.currency || !cart.lines.length) return null;
+  const parts = cart.lines.filter((l) => !l.gone).map((l) => multiply(l.item.price, l.qty));
+  if (parts.some((p) => !p)) return null;
+  return sum(parts, cart.currency);
+}
+
+function load(storage) {
+  try {
+    const c = JSON.parse(storage.getItem(KEY) || 'null');
+    if (!c || !Array.isArray(c.lines)) return emptyCart();
+    const lines = c.lines
+      .filter((l) => l && typeof l.id === 'string' && l.id && l.item && Number.isInteger(l.qty))
+      .slice(0, MAX_LINES)
+      .map((l) => ({ id: l.id, qty: Math.max(1, Math.min(MAX_QTY, l.qty)), item: snapshot(l.item) }));
+    const currency = lines.length && isMoney(lines[0].item.price) ? lines[0].item.price.currency : null;
+    return { currency, lines };
+  } catch {
+    return emptyCart();
+  }
+}
+
+function save(storage, cart) {
+  try {
+    storage.setItem(KEY, JSON.stringify({ lines: cart.lines.map(({ id, qty, item }) => ({ id, qty, item })) }));
+  } catch { /* storage full or blocked */ }
+}
+
+return { MAX_QTY, MAX_LINES, emptyCart, addBlocker, add, setQty, remove, refresh, lineProblem, count, previewTotal, load, save };
+})();
+
+__mods['order'] = (() => {
+// Building and sending an order.
+//
+// Idempotency-Key rules (from the API guide):
+// - one UUID v4 per order attempt, made when the customer presses Send;
+// - kept in sessionStorage with the exact body, so a retry, a double click or a reload
+//   sends the SAME key with the SAME body;
+// - if anything in the body changes, a new key is made;
+// - after a 201 the key is thrown away.
+
+const KEY = 'wallycell.order.attempt.v1';
+
+const LIMITS = { name: 200, phone: 32, address: 500, notes: 1000 };
+
+// Lebanese local (03 123 456, 71 123 456) or international (+961 3 123 456).
+// Spaces and dashes allowed. The server is the final judge (422 invalid_phone).
+function phoneLooksValid(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s.length > LIMITS.phone) return false;
+  if (!/^\+?[0-9][0-9\s-]*$/.test(s)) return false;
+  const digits = s.replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+}
+
+// The API refuses control characters (only \n is allowed, in address and notes).
+function clean(s, { multiline = false } = {}) {
+  let v = String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/\t/g, ' ');
+  v = v.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '');
+  if (!multiline) v = v.replace(/\n+/g, ' ');
+  return v.trim();
+}
+
+function validate(form) {
+  const errors = {};
+  const name = clean(form.name);
+  if (!name) errors.name = 'checkout.nameRequired';
+  else if (name.length > LIMITS.name) errors.name = 'checkout.nameTooLong';
+  const phone = clean(form.phone);
+  if (!phone) errors.phone = 'checkout.phoneRequired';
+  else if (!phoneLooksValid(phone)) errors.phone = 'checkout.phoneInvalid';
+  if (clean(form.address, { multiline: true }).length > LIMITS.address) errors.address = 'checkout.tooLong';
+  if (clean(form.notes, { multiline: true }).length > LIMITS.notes) errors.notes = 'checkout.tooLong';
+  return errors;
+}
+
+// Lines carry only productId and qty. No prices: the server uses its own.
+function buildBody(cart, form) {
+  const customer = { name: clean(form.name), phone: clean(form.phone) };
+  const address = clean(form.address, { multiline: true });
+  if (address) customer.address = address;
+  const body = {
+    customer,
+    lines: cart.lines.map((l) => ({ productId: l.id, qty: l.qty })),
+    currency: cart.currency,
+  };
+  const notes = clean(form.notes, { multiline: true });
+  if (notes) body.notes = notes;
+  body.website = typeof form.website === 'string' ? form.website : ''; // honeypot, empty for people
+  return body;
+}
+
+// Stable text of a body, keys sorted, to tell whether it changed.
+function fingerprint(value) {
+  if (Array.isArray(value)) return '[' + value.map(fingerprint).join(',') + ']';
+  if (value && typeof value === 'object') {
+    return '{' + Object.keys(value).sort().map((k) => JSON.stringify(k) + ':' + fingerprint(value[k])).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
+function uuidv4(cryptoImpl = globalThis.crypto) {
+  if (cryptoImpl && typeof cryptoImpl.randomUUID === 'function') return cryptoImpl.randomUUID();
+  const b = new Uint8Array(16);
+  cryptoImpl.getRandomValues(b);
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+// The key for this body: the saved one if the body is unchanged, else a new one.
+function keyFor(storage, body, makeId = uuidv4) {
+  const fp = fingerprint(body);
+  try {
+    const saved = JSON.parse(storage.getItem(KEY) || 'null');
+    if (saved && saved.fp === fp && UUID_V4.test(saved.key)) return saved.key;
+  } catch { /* ignore */ }
+  const key = makeId();
+  try { storage.setItem(KEY, JSON.stringify({ fp, key })); } catch { /* ignore */ }
+  return key;
+}
+
+function forgetKey(storage) {
+  try { storage.removeItem(KEY); } catch { /* ignore */ }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Send with automatic retries on "no answer" or 5xx, always with the same key and body.
+// 4xx errors are returned at once for the page to handle.
+async function submit(api, storage, body, { delays = [1500, 4000], onRetry = () => {}, wait = sleep } = {}) {
+  const key = keyFor(storage, body);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const result = await api.placeOrder(body, key);
+      forgetKey(storage);
+      return { ...result, key };
+    } catch (err) {
+      if (err && err.retryable && attempt < delays.length) {
+        onRetry(attempt + 1, err);
+        await wait(delays[attempt]);
+        continue;
+      }
+      if (err && err.code === 'idempotency_conflict') forgetKey(storage);
+      err.idempotencyKey = key;
+      throw err;
+    }
+  }
+}
+
+return { LIMITS, phoneLooksValid, validate, buildBody, fingerprint, uuidv4, UUID_V4, keyFor, forgetKey, submit };
+})();
+
+__mods['content'] = (() => {
+// Published content blocks from GET /api/public/content.
+// A block is page + key + locale. The server never translates, so for a block
+// missing in the chosen language we show the English one (one rule everywhere),
+// and hide it if there is no English one either.
+
+const TYPES = ['text', 'image', 'link', 'list'];
+
+// Pages with these names are parts of the layout, not pages of their own.
+const LAYOUT_PAGES = ['home', 'footer', 'header', 'common', 'global', 'site', 'layout'];
+
+function validBlock(b) {
+  if (!b || typeof b.page !== 'string' || typeof b.key !== 'string' || !TYPES.includes(b.type)) return false;
+  if (b.locale !== 'en' && b.locale !== 'ar') return false;
+  if (b.type === 'list') return Array.isArray(b.value) && b.value.every((x) => typeof x === 'string');
+  return typeof b.value === 'string';
+}
+
+function indexContent(data) {
+  const blocks = (data && Array.isArray(data.blocks) ? data.blocks : []).filter(validBlock);
+  const byId = new Map();
+  const order = new Map(); // page -> keys in the order they came
+  for (const b of blocks) {
+    byId.set(b.page + '\u0000' + b.key + '\u0000' + b.locale, b);
+    if (!order.has(b.page)) order.set(b.page, []);
+    const keys = order.get(b.page);
+    if (!keys.includes(b.key)) keys.push(b.key);
+  }
+  return { version: Number(data && data.version) || 0, byId, order };
+}
+
+// The block to show for page/key in lang, with `fallback` true when it is the English one.
+function pick(index, page, key, lang) {
+  const own = index.byId.get(page + '\u0000' + key + '\u0000' + lang);
+  if (own) return { ...own, fallback: false };
+  if (lang !== 'en') {
+    const en = index.byId.get(page + '\u0000' + key + '\u0000en');
+    if (en) return { ...en, fallback: true };
+  }
+  return null;
+}
+
+function keysOf(index, page) {
+  return index.order.get(page) || [];
+}
+
+function contentPages(index) {
+  return [...index.order.keys()].filter((p) => !LAYOUT_PAGES.includes(p) && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(p));
+}
+
+// Group keys into sections by the part before the first dot ("hero.title" -> "hero").
+function sections(index, page) {
+  const out = [];
+  for (const key of keysOf(index, page)) {
+    const name = key.includes('.') ? key.slice(0, key.indexOf('.')) : key;
+    let s = out.find((x) => x.name === name);
+    if (!s) out.push((s = { name, keys: [] }));
+    s.keys.push(key);
+  }
+  return out;
+}
+
+// Links may be a relative path, http(s), mailto: or tel:. Anything else is dropped.
+function safeHref(value) {
+  if (typeof value !== 'string') return null;
+  const v = value.trim();
+  if (/^\/(?!\/)[^\s\\]*$/.test(v)) return v;
+  if (/^https?:\/\/[^\s\\]+$/i.test(v)) return v;
+  if (/^mailto:[^\s\\]+$/i.test(v)) return v;
+  if (/^tel:[0-9+()\-\s]+$/i.test(v)) return v.replace(/\s+/g, '');
+  return null;
+}
+
+// A title for a content page in the menu: its own title block if it has one.
+function pageTitle(index, page, lang) {
+  for (const key of ['nav.label', 'title', 'page.title', 'hero.title']) {
+    const b = pick(index, page, key, lang);
+    if (b && b.type === 'text' && b.value.trim()) return { text: b.value.trim(), fallback: b.fallback };
+  }
+  return { text: page, fallback: true };
+}
+
+return { TYPES, LAYOUT_PAGES, indexContent, pick, keysOf, contentPages, sections, safeHref, pageTitle };
+})();
+
+__mods['config'] = (() => {
+// Where the public API lives.
+// Production (any host but localhost): always the real API.
+// Local (localhost / 127.0.0.1): the mock API on the same origin, unless you open the
+// page once with ?api=live to call the real API from http://localhost:5173
+// (that origin is in the server's LANDING_ORIGINS). ?api=mock switches back.
+
+const PROD_API = 'https://pos-wallycell.evolve-tech.org';
+
+function choose() {
+  // Single-file preview: its built-in mock answers this base (see dev/build-preview.js).
+  if (globalThis.WALLYCELL_PREVIEW) return globalThis.WALLYCELL_PREVIEW.apiBase;
+  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!local) return PROD_API;
+  const pickParam = new URLSearchParams(location.search).get('api');
+  try {
+    if (pickParam === 'live') sessionStorage.setItem('wallycell.api', 'live');
+    if (pickParam === 'mock') sessionStorage.removeItem('wallycell.api');
+    return sessionStorage.getItem('wallycell.api') === 'live' ? PROD_API : location.origin;
+  } catch {
+    return pickParam === 'live' ? PROD_API : location.origin;
+  }
+}
+
+const API_BASE = choose();
+
+return { PROD_API, API_BASE };
+})();
+
+__mods['app'] = (() => {
+// Wallycell landing page. Plain ES modules, no framework.
+// All text from the API is put in with textContent (never innerHTML).
+
+const { API_BASE } = __mods['config'];
+const { createApi, ApiError } = __mods['api'];
+const { t, categoryLabel, cartCountLabel, LANGS } = __mods['i18n'];
+const { formatMoney, multiply } = __mods['money'];
+const Cart = __mods['cart'];
+const Order = __mods['order'];
+const Content = __mods['content'];
+
+const api = createApi({ base: API_BASE, storage: safeStorage('session') });
+
+// The single-file preview (opened from disk) has no server to answer /products,
+// so there the route lives after the # (#/products?q=x). The deployed site uses real paths.
+const PREVIEW = globalThis.WALLYCELL_PREVIEW || null;
+const HASH = !!PREVIEW || location.protocol === 'file:';
+function here() {
+  if (!HASH) return { path: location.pathname, search: location.search };
+  const raw = location.hash.slice(1) || '/';
+  const i = raw.indexOf('?');
+  return { path: i < 0 ? raw : raw.slice(0, i), search: i < 0 ? '' : raw.slice(i) };
+}
+function setUrl(path, replace) {
+  const url = HASH ? '#' + path : path;
+  if (replace) history.replaceState(null, '', url);
+  else history.pushState(null, '', url);
+}
+const asset = (v) => (PREVIEW && PREVIEW.assets && PREVIEW.assets[v]) || api.resolve(v);
+
+const S = {
+  lang: 'en',
+  langs: LANGS.slice(),
+  profile: null,
+  content: Content.indexContent(null),
+  cart: Cart.load(safeStorage('local') || memoryStorage()),
+  categories: new Set(),
+  busy: false,
+  waitUntil: 0,
+  renderToken: 0,
+};
+
+// ---------- small helpers ----------
+
+function memoryStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+}
+function safeStorage(kind) {
+  try {
+    const s = kind === 'local' ? window.localStorage : window.sessionStorage;
+    const probe = '__w';
+    s.setItem(probe, '1');
+    s.removeItem(probe);
+    return s;
+  } catch {
+    return null;
+  }
+}
+const local = safeStorage('local') || memoryStorage();
+const session = safeStorage('session') || memoryStorage();
+
+const L = (key, vars) => t(S.lang, key, vars);
+
+// h('a', { class: 'x', href: '/', on: { click } }, 'text', child)
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+      else if (k === 'dataset') Object.assign(el.dataset, v);
+      else if (k === 'href' && HASH && /^\/(?!\/)/.test(v)) el.setAttribute('href', '#' + v);
+      else if (k in el && typeof v !== 'string') el[k] = v;
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+  }
+  append(el, kids);
+  return el;
+}
+function append(el, kids) {
+  for (const k of kids.flat(Infinity)) {
+    if (k === null || k === undefined || k === false) continue;
+    el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+  return el;
+}
+// Numbers, prices and phone numbers stay left to right inside Arabic text.
+const bdi = (text, cls) => h('bdi', { class: cls, dir: 'ltr' }, text);
+const money = (m, cls) => bdi(formatMoney(m, S.lang), cls || 'price');
+
+function svg(tag, attrs, ...kids) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  for (const k of kids) el.append(k);
+  return el;
+}
+const ICONS = {
+  cart: 'M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 20.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  phone: 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2ZM11 18.5h2',
+  headphones: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1v-5Zm16 0h-3v6h2a1 1 0 0 0 1-1v-5Z',
+  plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8Zm6 9v4',
+  tablet: 'M6 2.5h12a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2ZM11 18.5h2',
+  watch: 'M9 2h6l1 4H8l1-4Zm0 20h6l1-4H8l1 4ZM7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z',
+  box: 'M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Zm0 0L12 12m0 0 8.5-4.5M12 12v9',
+  search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm9 16-4-4',
+  pin: 'M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  clock: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm0 4.5V12l3 2',
+  call: 'M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z',
+  chat: 'M4 12a8 8 0 1 1 3.3 6.5L4 20l1.3-3.6A8 8 0 0 1 4 12Z',
+  check: 'M5 12.5 10 17.5 19.5 7',
+  back: 'M15 5l-7 7 7 7',
+  globe: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm-9 9h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z',
+};
+function icon(name, cls = 'ico') {
+  return svg('svg', { viewBox: '0 0 24 24', class: cls, 'aria-hidden': 'true', focusable: 'false' },
+    svg('path', { d: ICONS[name] || ICONS.box, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+}
+
+function productName(p) {
+  return S.lang === 'ar' && p.nameAr ? p.nameAr : p.name;
+}
+// nameAr is Arabic: right to left. `name` can be in any script: let the browser decide.
+const nameDir = (p) => (S.lang === 'ar' && p.nameAr ? 'rtl' : 'auto');
+const nameEl = (tag, p, cls) => h(tag, { class: cls, dir: nameDir(p) }, productName(p));
+
+function artFor(category) {
+  const c = String(category || '').toLowerCase();
+  if (/phone|mobile|used/.test(c)) return 'phone';
+  if (/head|audio|ear|speaker/.test(c)) return 'headphones';
+  if (/charg|cable|power|adapter/.test(c)) return 'plug';
+  if (/tablet|ipad/.test(c)) return 'tablet';
+  if (/watch/.test(c)) return 'watch';
+  return 'box';
+}
+function hue(id) {
+  let x = 0;
+  for (const ch of String(id)) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
+  return x % 6;
+}
+// Product images are planned in the API but not there yet: a plain drawing stands in.
+function productArt(p, big) {
+  return h('div', { class: `art tone${hue(p.id)}${big ? ' big' : ''}`, role: 'img', 'aria-label': L('product.noImage') }, icon(artFor(p.category), 'art-ico'));
+}
+
+let toastTimer = 0;
+function toast(text, linkText, href) {
+  const el = document.getElementById('toast');
+  el.replaceChildren(h('span', null, text), linkText ? h('a', { href, class: 'toast-link' }, linkText) : null);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function storeName() {
+  return (S.profile && S.profile.name) || L('site.fallbackName');
+}
+function setTitle(text) {
+  document.title = text ? `${text} · ${storeName()}` : storeName();
+}
+
+function waDigits(n) {
+  return String(n || '').replace(/\D/g, '');
+}
+function telHref(n) {
+  return 'tel:' + String(n || '').replace(/[^0-9+]/g, '');
+}
+
+// ---------- routing ----------
+
+function navigate(path, { replace = false } = {}) {
+  setUrl(path, replace);
+  route({ focus: true, scroll: true });
+}
+
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || a.target || a.hasAttribute('download')) return;
+  if (a.getAttribute('href') === '#main') { // skip link: move focus, keep the route
+    e.preventDefault();
+    document.getElementById('main').focus();
+    return;
+  }
+  let target;
+  if (HASH) {
+    const raw = a.getAttribute('href') || '';
+    if (!raw.startsWith('#/')) return;
+    target = new URL(raw.slice(1), 'http://x');
+  } else {
+    target = new URL(a.href, location.href);
+    if (target.origin !== location.origin) return;
+  }
+  if (!/^\/(products|cart|checkout|order|p\/|$)/.test(target.pathname)) return;
+  e.preventDefault();
+  closeMenu();
+  navigate(target.pathname + target.search);
+});
+window.addEventListener('popstate', () => route({ focus: true, scroll: false }));
+
+function matchRoute(path) {
+  let m;
+  if (path === '/' || path === '/index.html') return { name: 'home' };
+  if (path === '/products' || path === '/products/') return { name: 'products' };
+  if ((m = /^\/products\/([^/]{1,64})\/?$/.exec(path))) return { name: 'product', id: safeDecode(m[1]) };
+  if (path === '/cart') return { name: 'cart' };
+  if (path === '/checkout') return { name: 'checkout' };
+  if (path === '/order/confirmed') return { name: 'done' };
+  if ((m = /^\/p\/([A-Za-z0-9_-]{1,64})\/?$/.exec(path))) return { name: 'page', page: m[1] };
+  return { name: 'notfound' };
+}
+function safeDecode(s) {
+  try { return decodeURIComponent(s); } catch { return s; }
+}
+
+const PAGES = { home: renderHome, products: renderProducts, product: renderProduct, cart: renderCart, checkout: renderCheckout, done: renderDone, page: renderContentPage, notfound: renderNotFound };
+
+async function route({ focus = false, scroll = false } = {}) {
+  const token = ++S.renderToken;
+  const r = matchRoute(here().path);
+  renderHeader(r.name);
+  const main = document.getElementById('main');
+  if (scroll) window.scrollTo(0, 0);
+  try {
+    await PAGES[r.name](main, r, () => token === S.renderToken);
+  } catch (err) {
+    if (token !== S.renderToken) return;
+    console.error(err);
+    main.replaceChildren(h('div', { class: 'wrap' }, errorBox(err, () => route())));
+  }
+  if (focus && token === S.renderToken) {
+    const h1 = main.querySelector('h1');
+    if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+  }
+}
+
+// ---------- header and footer ----------
+
+function closeMenu() {
+  const top = document.getElementById('top');
+  top.classList.remove('menu-open');
+  const b = top.querySelector('.menu-btn');
+  if (b) b.setAttribute('aria-expanded', 'false');
+}
+
+function renderHeader(current) {
+  const top = document.getElementById('top');
+  const logo = S.profile && asset(S.profile.logoUrl);
+  const pages = Content.contentPages(S.content);
+  const navLink = (href, label, active, fallback) =>
+    h('a', { href, class: 'nav-link' + (active ? ' active' : ''), 'aria-current': active ? 'page' : null, lang: fallback ? 'en' : null, dir: fallback ? 'ltr' : null }, label);
+  const count = Cart.count(S.cart);
+  const other = S.langs.find((x) => x !== S.lang);
+
+  const menuBtn = h('button', { class: 'menu-btn icon-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'nav', 'aria-label': L('nav.menu'),
+    on: { click: (e) => { const open = top.classList.toggle('menu-open'); e.currentTarget.setAttribute('aria-expanded', String(open)); } } }, icon('menu'));
+
+  top.replaceChildren(h('div', { class: 'wrap top-row' },
+    h('a', { class: 'brand', href: '/' },
+      logo ? h('img', { class: 'brand-logo', src: logo, alt: '', width: 36, height: 36, decoding: 'async' }) : h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, storeName().trim().charAt(0).toUpperCase()),
+      h('span', { class: 'brand-name', dir: 'auto' }, storeName())),
+    h('nav', { id: 'nav', class: 'nav', 'aria-label': L('nav.menu') },
+      navLink('/', L('nav.home'), current === 'home'),
+      navLink('/products', L('nav.products'), current === 'products' || current === 'product'),
+      pages.slice(0, 4).map((p) => {
+        const title = Content.pageTitle(S.content, p, S.lang);
+        return navLink('/p/' + p, title.text, here().path === '/p/' + p, title.fallback);
+      })),
+    h('div', { class: 'top-actions' },
+      other ? h('button', { class: 'lang-btn', type: 'button', lang: other, 'aria-label': L('lang.switchLabel'), on: { click: () => setLang(other) } }, icon('globe'), h('span', null, L('lang.switch'))) : null,
+      h('a', { class: 'cart-btn' + (current === 'cart' ? ' active' : ''), href: '/cart', 'aria-label': cartCountLabel(S.lang, count) },
+        icon('cart'), count ? h('span', { class: 'badge', 'aria-hidden': 'true' }, bdi(String(count))) : null),
+      menuBtn)));
+}
+
+function updateCartBadge() {
+  renderHeader(matchRoute(here().path).name);
+}
+
+function storeCard() {
+  const p = S.profile;
+  if (!p) return null;
+  const rows = [];
+  if (p.address) rows.push(h('li', null, icon('pin'), h('div', null, h('span', { class: 'k' }, L('store.address')), h('span', { class: 'v pre', dir: 'auto' }, p.address))));
+  if (p.hours) rows.push(h('li', null, icon('clock'), h('div', null, h('span', { class: 'k' }, L('store.hours')), h('span', { class: 'v pre', dir: 'auto' }, p.hours))));
+  if (p.phone) rows.push(h('li', null, icon('call'), h('div', null, h('span', { class: 'k' }, L('store.phone')), h('a', { class: 'v', href: telHref(p.phone) }, bdi(p.phone)))));
+  if (p.whatsapp) rows.push(h('li', null, icon('chat'), h('div', null, h('span', { class: 'k' }, L('store.whatsapp')), h('a', { class: 'v', href: 'https://wa.me/' + waDigits(p.whatsapp), rel: 'noopener', target: '_blank' }, bdi(p.whatsapp)))));
+  if (!rows.length) return null;
+  return h('ul', { class: 'store-list' }, rows);
+}
+
+function renderFooter() {
+  const foot = document.getElementById('foot');
+  const pages = Content.contentPages(S.content);
+  const footerBlocks = Content.keysOf(S.content, 'footer').map((k) => renderBlock('footer', k)).filter(Boolean);
+  foot.replaceChildren(h('div', { class: 'wrap foot-grid' },
+    h('div', null, h('p', { class: 'foot-name', dir: 'auto' }, storeName()), storeCard(), footerBlocks.length ? h('div', { class: 'foot-blocks' }, footerBlocks) : null),
+    pages.length ? h('nav', { 'aria-label': L('footer.pages') }, h('p', { class: 'foot-h' }, L('footer.pages')),
+      h('ul', { class: 'foot-links' }, pages.map((p) => {
+        const title = Content.pageTitle(S.content, p, S.lang);
+        return h('li', null, h('a', { href: '/p/' + p, lang: title.fallback ? 'en' : null, dir: title.fallback ? 'ltr' : null }, title.text));
+      }))) : null,
+    h('p', { class: 'foot-note' }, L('footer.rights'))));
+}
+
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  const skip = document.getElementById('skip');
+  if (skip) skip.textContent = L('nav.skip');
+}
+
+function setLang(lang) {
+  if (!S.langs.includes(lang)) return;
+  S.lang = lang;
+  local.setItem('wallycell.lang', lang);
+  applyLang();
+  renderFooter();
+  route({ focus: false });
+}
+
+// ---------- content blocks ----------
+
+// Direction comes from the block's language, not from its first letter
+// (an Arabic sentence may start with a Latin brand name).
+function blockAttrs(b) {
+  if (b.fallback) return { lang: 'en', dir: 'ltr' };
+  return { lang: b.locale, dir: b.locale === 'ar' ? 'rtl' : 'ltr' };
+}
+
+// Render one block. Keys ending in .label / .alt belong to their partner block.
+function renderBlock(page, key, { heading = 'h2' } = {}) {
+  if (/\.(label|alt)$/.test(key) && Content.pick(S.content, page, key.replace(/\.(label|alt)$/, ''), S.lang)) return null;
+  const b = Content.pick(S.content, page, key, S.lang);
+  if (!b) return null;
+  const a = blockAttrs(b);
+  const last = key.slice(key.lastIndexOf('.') + 1);
+  if (b.type === 'text') {
+    if (!b.value.trim()) return null;
+    if (last === 'title' || key === 'title') return h(heading, { ...a, class: 'block-title' }, b.value);
+    if (last === 'subtitle' || last === 'lead') return h('p', { ...a, class: 'lead pre' }, b.value);
+    return h('p', { ...a, class: 'block-text pre' }, b.value);
+  }
+  if (b.type === 'list') {
+    return h('ul', { ...a, class: 'block-list' }, b.value.map((x) => h('li', null, x)));
+  }
+  if (b.type === 'image') {
+    const src = asset(b.value);
+    if (!src) return null;
+    const alt = Content.pick(S.content, page, key + '.alt', S.lang);
+    return h('img', { class: 'block-img', src, alt: alt && alt.type === 'text' ? alt.value : '', loading: 'lazy', decoding: 'async' });
+  }
+  if (b.type === 'link') {
+    const href = Content.safeHref(b.value);
+    if (!href) return null;
+    const label = Content.pick(S.content, page, key + '.label', S.lang);
+    const external = /^https?:/i.test(href) && !href.startsWith(location.origin);
+    const text = label && label.type === 'text' ? label.value : b.value;
+    return h('p', { class: 'block-link' }, h('a', { href, class: 'btn ghost', ...(label ? blockAttrs(label) : { dir: 'ltr' }), rel: external ? 'noopener' : null, target: external ? '_blank' : null }, text));
+  }
+  return null;
+}
+
+function renderSections(page, { skip = [] } = {}) {
+  return Content.sections(S.content, page)
+    .filter((s) => !skip.includes(s.name))
+    .map((s) => {
+      const parts = s.keys.map((k) => renderBlock(page, k)).filter(Boolean);
+      return parts.length ? h('section', { class: 'block wrap', dataset: { section: s.name } }, parts) : null;
+    })
+    .filter(Boolean);
+}
+
+// ---------- error and loading states ----------
+
+function errorText(err) {
+  if (!(err instanceof ApiError)) return L('err.generic');
+  if (err.code === 'network') return L('err.network');
+  if (err.code === 'rate_limited') return L('err.rate_limited', { n: err.retryAfter || 30 });
+  if (err.status >= 500) return L('err.server');
+  return L('err.generic');
+}
+
+// An error with a retry button. On 429 it counts down Retry-After and retries by itself.
+function errorBox(err, retry) {
+  const msg = h('p', null, errorText(err));
+  const btn = h('button', { class: 'btn', type: 'button', on: { click: retry } }, L('state.retry'));
+  const box = h('div', { class: 'notice error', role: 'alert' }, msg, btn);
+  if (err instanceof ApiError && err.status === 429) {
+    let n = err.retryAfter || 30;
+    btn.disabled = true;
+    const tick = () => {
+      if (!box.isConnected) return;
+      if (n <= 0) { retry(); return; }
+      msg.textContent = L('state.waitRetry', { n });
+      n -= 1;
+      setTimeout(tick, 1000);
+    };
+    tick();
+  }
+  return box;
+}
+
+const loadingLine = (text) => h('p', { class: 'loading-line', role: 'status' }, text || L('state.loading'));
+
+// ---------- product pieces ----------
+
+function stockBadge(p) {
+  return p.inStock
+    ? h('span', { class: 'stock in' }, L('product.inStock'))
+    : h('span', { class: 'stock out' }, L('product.outOfStock'));
+}
+
+function blockerText(why, product) {
+  if (why === 'currency_mismatch') return L('product.otherCurrency', { cur: S.cart.currency, other: product.price.currency });
+  if (why === 'max_qty') return L('product.maxQty');
+  if (why === 'max_lines') return L('product.maxLines');
+  if (why === 'out_of_stock') return L('product.outOfStock');
+  return L('err.generic');
+}
+
+function addToCart(product, qty = 1) {
+  const { cart, error } = Cart.add(S.cart, product, qty);
+  if (error) return error;
+  S.cart = cart;
+  Cart.save(local, S.cart);
+  updateCartBadge();
+  toast(L('product.added'), L('product.viewCart'), '/cart');
+  return null;
+}
+
+function productCard(p) {
+  rememberCategory(p.category);
+  const href = '/products/' + encodeURIComponent(p.id);
+  const why = Cart.addBlocker(S.cart, p, 1);
+  const addBtn = h('button', { class: 'btn small', type: 'button', disabled: !p.inStock,
+    on: { click: () => { const e = addToCart(p); if (e) toast(blockerText(e, p), e === 'currency_mismatch' ? L('product.viewCart') : null, '/cart'); } } }, L('product.add'));
+  if (why === 'currency_mismatch') addBtn.title = blockerText(why, p);
+  return h('li', { class: 'card' + (p.inStock ? '' : ' is-out') },
+    h('a', { class: 'card-link', href }, productArt(p),
+      h('div', { class: 'card-body' },
+        p.category ? h('span', { class: 'card-cat' }, categoryLabel(S.lang, p.category)) : null,
+        nameEl('h3', p, 'card-name'))),
+    h('div', { class: 'card-foot' }, h('div', { class: 'card-meta' }, money(p.price), stockBadge(p)), addBtn));
+}
+
+function rememberCategory(c) {
+  if (c && S.categories.size < 40) S.categories.add(c);
+}
+
+// ---------- pages ----------
+
+async function renderHome(main, r, alive) {
+  setTitle('');
+  const hero = Content.pick(S.content, 'home', 'hero.title', S.lang);
+  const heroBits = Content.keysOf(S.content, 'home').filter((k) => k.startsWith('hero.') && k !== 'hero.title').map((k) => renderBlock('home', k)).filter(Boolean);
+  const grid = h('ul', { class: 'grid' });
+  const featured = h('section', { class: 'wrap featured' },
+    h('div', { class: 'sec-head' }, h('h2', null, L('home.featured')), h('a', { href: '/products', class: 'more' }, L('home.seeAll'))),
+    grid);
+  const card = storeCard();
+  main.replaceChildren(
+    h('section', { class: 'hero' }, h('div', { class: 'wrap hero-in' },
+      h('div', { class: 'hero-text' },
+        hero ? h('h1', blockAttrs(hero), hero.value) : h('h1', { dir: 'auto' }, storeName()),
+        hero ? null : h('p', { class: 'lead' }, L('home.title')),
+        heroBits,
+        h('p', { class: 'hero-cta' }, h('a', { class: 'btn primary', href: '/products' }, L('home.seeAll')))),
+      h('div', { class: 'hero-art', 'aria-hidden': 'true' }, h('div', { class: 'hero-phone' }, icon('phone', 'hero-ico'))))),
+    ...renderSections('home', { skip: ['hero'] }),
+    featured,
+    card ? h('section', { class: 'wrap visit' }, h('h2', null, L('home.visit')), card) : null);
+
+  grid.replaceChildren(h('li', { class: 'grid-msg' }, loadingLine(L('products.loading'))));
+  try {
+    const data = await api.products({ limit: 8 });
+    if (!alive()) return;
+    const items = (data.items || []).filter(validProduct);
+    if (!items.length) grid.replaceChildren(h('li', { class: 'grid-msg' }, h('p', null, L('products.empty'))));
+    else grid.replaceChildren(...items.map(productCard));
+  } catch (err) {
+    if (!alive()) return;
+    grid.replaceChildren(h('li', { class: 'grid-msg' }, errorBox(err, () => route())));
+  }
+}
+
+function validProduct(p) {
+  return p && typeof p.id === 'string' && typeof p.name === 'string' && p.price && Number.isSafeInteger(p.price.amount) && (p.price.currency === 'USD' || p.price.currency === 'LBP');
+}
+
+async function renderProducts(main, r, alive) {
+  setTitle(L('products.title'));
+  const params = new URLSearchParams(here().search);
+  const state = { q: (params.get('q') || '').slice(0, 100), category: (params.get('category') || '').slice(0, 100), cursor: null, items: [], done: false, loading: false };
+
+  const input = h('input', { type: 'search', id: 'q', name: 'q', value: state.q, placeholder: L('products.searchPlaceholder'), autocomplete: 'off', maxlength: 100, enterkeyhint: 'search' });
+  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': L('products.categories') });
+  const grid = h('ul', { class: 'grid' });
+  const status = h('div', { class: 'list-status', 'aria-live': 'polite' });
+  const moreBtn = h('button', { class: 'btn ghost', type: 'button', hidden: true, on: { click: () => load(false) } }, L('products.loadMore'));
+
+  function syncUrl() {
+    const q = new URLSearchParams();
+    if (state.q) q.set('q', state.q);
+    if (state.category) q.set('category', state.category);
+    const s = q.toString();
+    setUrl('/products' + (s ? '?' + s : ''), true);
+  }
+
+  function drawChips() {
+    const all = [...S.categories].sort();
+    if (state.category && !all.includes(state.category)) all.push(state.category);
+    if (!all.length) { chips.replaceChildren(); return; }
+    const chip = (value, label) => h('button', { type: 'button', class: 'chip' + (state.category === value ? ' on' : ''), 'aria-pressed': String(state.category === value),
+      on: { click: () => { state.category = value; syncUrl(); drawChips(); load(true); } } }, label);
+    chips.replaceChildren(chip('', L('products.allCategories')), ...all.map((c) => chip(c, categoryLabel(S.lang, c))));
+  }
+
+  let seq = 0;
+  async function load(reset) {
+    const my = ++seq;
+    if (reset) { state.cursor = null; state.items = []; state.done = false; grid.replaceChildren(); }
+    state.loading = true;
+    moreBtn.hidden = true;
+    status.replaceChildren(loadingLine(L('products.loading')));
+    try {
+      const data = await api.products({ search: state.q || undefined, category: state.category || undefined, limit: 24, cursor: state.cursor || undefined });
+      if (my !== seq || !alive()) return;
+      const items = (data.items || []).filter(validProduct).filter((p) => !state.items.some((x) => x.id === p.id));
+      state.items.push(...items);
+      grid.append(...items.map(productCard));
+      state.cursor = data.nextCursor || null;
+      state.done = !state.cursor;
+      moreBtn.hidden = state.done;
+      if (!state.items.length) status.replaceChildren(h('p', { class: 'empty' }, state.q ? L('products.noneFor', { q: state.q }) : (state.category ? L('products.none') : L('products.empty'))));
+      else status.replaceChildren(state.done && state.items.length > 24 ? h('p', { class: 'muted' }, L('products.endOfList')) : '');
+      drawChips();
+    } catch (err) {
+      if (my !== seq || !alive()) return;
+      if (err instanceof ApiError && err.code === 'invalid_cursor') { load(true); return; }
+      status.replaceChildren(errorBox(err, () => load(reset || !state.items.length)));
+    } finally {
+      if (my === seq) state.loading = false;
+    }
+  }
+
+  let debounce = 0;
+  input.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      const v = input.value.trim().slice(0, 100);
+      if (v === state.q) return;
+      state.q = v;
+      syncUrl();
+      load(true);
+    }, 350);
+  });
+
+  main.replaceChildren(h('div', { class: 'wrap page' },
+    h('h1', null, L('products.title')),
+    h('form', { class: 'search', role: 'search', on: { submit: (e) => { e.preventDefault(); clearTimeout(debounce); state.q = input.value.trim().slice(0, 100); syncUrl(); load(true); } } },
+      h('label', { for: 'q', class: 'sr-only' }, L('products.search')), icon('search', 'search-ico'), input),
+    chips, grid, status, h('div', { class: 'more-row' }, moreBtn)));
+  drawChips();
+  await load(true);
+}
+
+async function renderProduct(main, r, alive) {
+  main.replaceChildren(h('div', { class: 'wrap page' }, loadingLine()));
+  let p;
+  try {
+    p = await api.product(r.id);
+  } catch (err) {
+    if (!alive()) return;
+    if (err instanceof ApiError && err.status === 404) {
+      setTitle(L('product.notFound'));
+      main.replaceChildren(h('div', { class: 'wrap page narrow' }, h('h1', null, L('product.notFound')), h('p', null, h('a', { class: 'btn', href: '/products' }, L('product.back')))));
+      return;
+    }
+    main.replaceChildren(h('div', { class: 'wrap page' }, errorBox(err, () => route())));
+    return;
+  }
+  if (!alive()) return;
+  if (!validProduct(p)) throw new Error('Bad product');
+  rememberCategory(p.category);
+  setTitle(productName(p));
+
+  const qty = h('input', { type: 'number', id: 'qty', min: 1, max: Cart.MAX_QTY, step: 1, value: 1, inputmode: 'numeric' });
+  const note = h('p', { class: 'add-note', role: 'status' });
+  const inCart = S.cart.lines.find((l) => l.id === p.id);
+  const why = Cart.addBlocker(S.cart, p, 1);
+  const add = h('button', { class: 'btn primary', type: 'button', disabled: !p.inStock || why === 'currency_mismatch', on: { click: () => {
+    const n = Math.max(1, Math.min(Cart.MAX_QTY, Math.trunc(Number(qty.value)) || 1));
+    qty.value = String(n);
+    const e = addToCart(p, n);
+    note.className = 'add-note' + (e ? ' warn' : ' ok');
+    note.replaceChildren(e ? blockerText(e, p) : L('product.added'), ' ', h('a', { href: '/cart' }, L('product.viewCart')));
+  } } }, L('product.add'));
+  if (why === 'currency_mismatch') note.replaceChildren(h('span', { class: 'warn-text' }, blockerText(why, p)), ' ', h('a', { href: '/cart' }, L('product.viewCart')));
+  else if (inCart) note.replaceChildren(h('a', { href: '/cart' }, L('product.viewCart')));
+
+  main.replaceChildren(h('div', { class: 'wrap page' },
+    h('p', { class: 'crumb' }, h('a', { href: '/products' }, icon('back', 'ico flip'), L('product.back'))),
+    h('article', { class: 'detail' },
+      productArt(p, true),
+      h('div', { class: 'detail-info' },
+        p.category ? h('a', { class: 'card-cat', href: '/products?category=' + encodeURIComponent(p.category) }, categoryLabel(S.lang, p.category)) : null,
+        nameEl('h1', p),
+        S.lang === 'ar' && p.nameAr && p.name !== p.nameAr ? h('p', { class: 'alt-name', lang: 'en', dir: 'ltr' }, p.name) : null,
+        h('p', { class: 'detail-price' }, money(p.price, 'price big'), stockBadge(p)),
+        h('p', { class: 'muted small' }, L('product.priceNote')),
+        p.inStock ? h('div', { class: 'add-row' }, h('label', { for: 'qty' }, L('product.qty')), qty, add) : null,
+        note))));
+}
+
+async function renderCart(main, r, alive) {
+  setTitle(L('cart.title'));
+  const wrap = h('div', { class: 'wrap page' });
+  main.replaceChildren(wrap);
+  draw(false);
+  if (!S.cart.lines.length) return;
+
+  // Re-check every line against the live catalog (price and stock may have changed).
+  const status = wrap.querySelector('.cart-check');
+  const ids = S.cart.lines.map((l) => l.id);
+  const queue = ids.slice();
+  async function worker() {
+    while (queue.length) {
+      const id = queue.shift();
+      try {
+        const p = await api.product(id);
+        if (validProduct(p)) S.cart = Cart.refresh(S.cart, id, p);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) S.cart = Cart.refresh(S.cart, id, null);
+        // Other errors: keep the saved line; the server checks again at order time.
+      }
+    }
+  }
+  if (status) status.textContent = L('cart.checking');
+  await Promise.all([worker(), worker(), worker()]);
+  if (!alive()) return;
+  Cart.save(local, S.cart);
+  draw(true);
+
+  function draw(checked) {
+    const c = S.cart;
+    if (!c.lines.length) {
+      wrap.replaceChildren(h('h1', null, L('cart.title')), h('div', { class: 'empty-box' }, h('p', null, L('cart.empty')), h('a', { class: 'btn primary', href: '/products' }, L('cart.browse'))));
+      updateCartBadge();
+      return;
+    }
+    const problems = c.lines.map((l) => Cart.lineProblem(c, l));
+    const blocked = problems.some(Boolean);
+    const total = Cart.previewTotal({ ...c, lines: c.lines.filter((l, i) => !problems[i]) });
+    const change = (id, q) => { S.cart = Cart.setQty(S.cart, id, q); Cart.save(local, S.cart); updateCartBadge(); draw(checked); };
+    const drop = (id) => { S.cart = Cart.remove(S.cart, id); Cart.save(local, S.cart); updateCartBadge(); draw(checked); };
+
+    wrap.replaceChildren(
+      h('h1', null, L('cart.title')),
+      h('p', { class: 'muted' }, L('cart.currencyNote', { cur: c.currency })),
+      h('div', { class: 'cart-layout' },
+        h('ul', { class: 'lines' }, c.lines.map((l, i) => {
+          const p = { id: l.id, ...l.item };
+          const prob = problems[i];
+          const line = l.item.price ? multiply(l.item.price, l.qty) : null;
+          return h('li', { class: 'line' + (prob ? ' has-problem' : '') },
+            productArt(p),
+            h('div', { class: 'line-main' },
+              h('a', { href: '/products/' + encodeURIComponent(l.id), class: 'line-name', dir: nameDir(p) }, productName(p)),
+              h('div', { class: 'line-unit' }, l.item.price ? money(l.item.price) : null),
+              prob === 'gone' ? h('p', { class: 'line-warn' }, L('cart.unavailable'))
+                : prob === 'out_of_stock' ? h('p', { class: 'line-warn' }, L('cart.outOfStock'))
+                : prob ? h('p', { class: 'line-warn' }, L('err.generic'))
+                : l.priceChanged ? h('p', { class: 'line-info' }, L('cart.priceChanged')) : null),
+            h('div', { class: 'line-side' },
+              prob ? null : h('div', { class: 'stepper' },
+                h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.decrease'), disabled: l.qty <= 1, on: { click: () => change(l.id, l.qty - 1) } }, '−'),
+                h('output', { 'aria-live': 'polite' }, bdi(String(l.qty))),
+                h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.increase'), disabled: l.qty >= Cart.MAX_QTY, on: { click: () => change(l.id, l.qty + 1) } }, '+')),
+              line && !prob ? money(line, 'price line-total') : null,
+              h('button', { type: 'button', class: 'link-btn', 'aria-label': L('cart.removeItem', { name: productName(p) }), on: { click: () => drop(l.id) } }, L('cart.remove'))));
+        })),
+        h('aside', { class: 'summary' },
+          h('div', { class: 'sum-row' }, h('span', null, L('cart.previewTotal')), total ? money(total, 'price big') : null),
+          h('p', { class: 'muted small' }, L('cart.previewNote')),
+          blocked ? h('p', { class: 'line-warn', role: 'alert' }, L('cart.fixFirst')) : null,
+          checked ? null : h('p', { class: 'muted small cart-check', role: 'status' }, L('cart.checking')),
+          blocked ? h('span', { class: 'btn primary block disabled', 'aria-disabled': 'true' }, L('cart.checkout'))
+            : h('a', { class: 'btn primary block', href: '/checkout' }, L('cart.checkout')),
+          h('a', { class: 'btn ghost block', href: '/products' }, L('cart.browse')))));
+  }
+}
+
+const DRAFT = 'wallycell.checkout.draft.v1';
+
+async function renderCheckout(main) {
+  setTitle(L('checkout.title'));
+  const c = S.cart;
+  if (!c.lines.length || c.lines.some((l) => Cart.lineProblem(c, l))) { navigate('/cart', { replace: true }); return; }
+
+  let draft = {};
+  try { draft = JSON.parse(session.getItem(DRAFT) || '{}') || {}; } catch { draft = {}; }
+
+  const field = (id, labelKey, input, { optional, hint } = {}) =>
+    h('div', { class: 'field', dataset: { field: id } },
+      h('label', { for: id }, L(labelKey), optional ? h('span', { class: 'opt' }, ' (' + L('checkout.optional') + ')') : null),
+      input,
+      hint ? h('p', { class: 'hint', id: id + '-hint' }, hint) : null,
+      h('p', { class: 'field-err', id: id + '-err', role: 'alert' }));
+
+  const name = h('input', { id: 'name', name: 'name', type: 'text', autocomplete: 'name', required: true, maxlength: Order.LIMITS.name, value: draft.name || '' });
+  const phone = h('input', { id: 'phone', name: 'phone', type: 'tel', autocomplete: 'tel', inputmode: 'tel', dir: 'ltr', required: true, maxlength: Order.LIMITS.phone, value: draft.phone || '', 'aria-describedby': 'phone-hint' });
+  const address = h('textarea', { id: 'address', name: 'address', autocomplete: 'street-address', rows: 2, maxlength: Order.LIMITS.address, 'aria-describedby': 'address-hint' });
+  address.value = draft.address || '';
+  const notes = h('textarea', { id: 'notes', name: 'notes', rows: 3, maxlength: Order.LIMITS.notes });
+  notes.value = draft.notes || '';
+  // Honeypot: hidden from people (off screen, not focusable), filled only by bots.
+  const website = h('input', { type: 'text', name: 'website', id: 'website', tabindex: '-1', autocomplete: 'off', value: '' });
+  const trap = h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', { for: 'website' }, L('checkout.honeypot')), website);
+
+  const msg = h('div', { class: 'form-msg', role: 'alert', 'aria-live': 'assertive' });
+  const sendBtn = h('button', { class: 'btn primary block', type: 'submit' }, L('checkout.submit'));
+  const summary = h('aside', { class: 'summary' });
+  const form = h('form', { class: 'order-form', novalidate: true, on: { submit: onSubmit, input: onInput } },
+    msg,
+    field('name', 'checkout.name', name),
+    field('phone', 'checkout.phone', phone, { hint: L('checkout.phoneHint') }),
+    field('address', 'checkout.address', address, { optional: true, hint: L('checkout.addressHint') }),
+    field('notes', 'checkout.notes', notes, { optional: true }),
+    trap,
+    sendBtn);
+
+  function onInput(e) {
+    saveDraft();
+    const id = e.target && e.target.id;
+    if (!id || e.target.getAttribute('aria-invalid') !== 'true') return;
+    const errs = Order.validate({ name: name.value, phone: phone.value, address: address.value, notes: notes.value });
+    if (!errs[id]) { e.target.removeAttribute('aria-invalid'); const out = form.querySelector('#' + id + '-err'); if (out) out.textContent = ''; }
+  }
+
+  function saveDraft() {
+    try { session.setItem(DRAFT, JSON.stringify({ name: name.value, phone: phone.value, address: address.value, notes: notes.value })); } catch { /* ignore */ }
+  }
+
+  function drawSummary() {
+    const cart = S.cart;
+    const total = Cart.previewTotal(cart);
+    summary.replaceChildren(
+      h('h2', null, L('checkout.summary')),
+      h('ul', { class: 'mini-lines' }, cart.lines.map((l) => h('li', null,
+        h('span', { dir: nameDir(l.item) }, productName({ id: l.id, ...l.item })), ' ', bdi('× ' + l.qty, 'qty'),
+        l.item.price ? money(multiply(l.item.price, l.qty)) : null))),
+      h('div', { class: 'sum-row' }, h('span', null, L('cart.previewTotal')), total ? money(total, 'price big') : null),
+      h('p', { class: 'muted small' }, L('cart.previewNote')),
+      h('a', { href: '/cart', class: 'link-btn' }, L('checkout.backToCart')));
+  }
+
+  function showErrors(errors) {
+    for (const id of ['name', 'phone', 'address', 'notes']) {
+      const el = form.querySelector('#' + id);
+      const out = form.querySelector('#' + id + '-err');
+      if (errors[id]) {
+        out.textContent = L(errors[id]);
+        el.setAttribute('aria-invalid', 'true');
+        el.setAttribute('aria-describedby', [id + '-err', el.id === 'phone' ? 'phone-hint' : null, el.id === 'address' ? 'address-hint' : null].filter(Boolean).join(' '));
+      } else {
+        out.textContent = '';
+        el.removeAttribute('aria-invalid');
+      }
+    }
+  }
+
+  function setBusy(on, text) {
+    S.busy = on;
+    sendBtn.disabled = on || Date.now() < S.waitUntil;
+    sendBtn.textContent = on ? text || L('checkout.sending') : L('checkout.submit');
+    form.setAttribute('aria-busy', String(on));
+  }
+
+  function startWait(seconds) {
+    const n0 = Math.max(1, seconds || 30);
+    S.waitUntil = Date.now() + n0 * 1000;
+    sendBtn.disabled = true;
+    const tick = () => {
+      if (!form.isConnected) return;
+      const left = Math.ceil((S.waitUntil - Date.now()) / 1000);
+      if (left <= 0) {
+        msg.replaceChildren(h('p', { class: 'notice ok' }, L('checkout.waitDone')));
+        sendBtn.disabled = S.busy;
+        return;
+      }
+      msg.replaceChildren(h('p', { class: 'notice warn' }, L('checkout.wait', { n: left })));
+      setTimeout(tick, 1000);
+    };
+    tick();
+  }
+
+  function removeLine(productId, key) {
+    const line = S.cart.lines.find((l) => l.id === productId);
+    const label = line ? productName({ id: line.id, ...line.item }) : null;
+    if (line) {
+      S.cart = Cart.remove(S.cart, productId);
+      Cart.save(local, S.cart);
+      updateCartBadge();
+      drawSummary();
+    }
+    return label ? L('err.' + key, { name: label }) : L('err.' + key + '_generic');
+  }
+
+  function handleError(err) {
+    const code = err instanceof ApiError ? err.code : 'generic';
+    const pid = err && err.details && typeof err.details.productId === 'string' ? err.details.productId : null;
+    let text;
+    switch (code) {
+      case 'out_of_stock':
+        text = removeLine(pid, 'out_of_stock'); break;
+      case 'unknown_product':
+      case 'not_found':
+        text = removeLine(pid, 'unknown_product'); break;
+      case 'unpriced_product':
+        text = removeLine(pid, 'unpriced_product'); break;
+      case 'currency_mismatch':
+        text = L('err.currency_mismatch'); break;
+      case 'invalid_phone':
+        showErrors({ phone: 'checkout.phoneInvalid' });
+        phone.focus();
+        text = L('err.invalid_phone'); break;
+      case 'validation_failed':
+        showErrors(fieldsFromDetails(err.details));
+        text = L('err.validation_failed'); break;
+      case 'too_many_open_orders':
+        msg.replaceChildren(h('p', { class: 'notice warn' }, L('err.too_many_open_orders'),
+          S.profile && S.profile.phone ? h('a', { class: 'btn small', href: telHref(S.profile.phone) }, icon('call'), bdi(S.profile.phone)) : null));
+        return;
+      case 'rate_limited':
+        startWait(err.retryAfter);
+        return;
+      case 'rejected': text = L('err.rejected'); break;
+      case 'payload_too_large':
+        showErrors({ notes: 'checkout.tooLong' });
+        text = L('err.payload_too_large'); break;
+      case 'idempotency_conflict': text = L('err.idempotency_conflict'); break;
+      case 'duplicate_line': text = L('err.duplicate_line'); break;
+      case 'network': text = L('err.orderNetwork'); break;
+      default:
+        text = err instanceof ApiError && err.status >= 500 ? L('err.orderNetwork') : L('err.generic');
+    }
+    msg.replaceChildren(h('p', { class: 'notice error' }, text));
+    if (!S.cart.lines.length) msg.append(h('p', null, h('a', { class: 'btn', href: '/products' }, L('cart.browse'))));
+    msg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (S.busy || Date.now() < S.waitUntil) return; // a second click while sending does nothing
+    msg.replaceChildren();
+    const values = { name: name.value, phone: phone.value, address: address.value, notes: notes.value, website: website.value };
+    const errors = Order.validate(values);
+    showErrors(errors);
+    const first = ['name', 'phone', 'address', 'notes'].find((k) => errors[k]);
+    if (first) { form.querySelector('#' + first).focus(); return; }
+    if (!S.cart.lines.length) { navigate('/cart'); return; }
+
+    const body = Order.buildBody(S.cart, values);
+    setBusy(true);
+    try {
+      const { order, replay } = await Order.submit(api, session, body, { onRetry: () => setBusy(true, L('checkout.retrying')) });
+      session.setItem('wallycell.lastOrder.v1', JSON.stringify({ order, replay }));
+      session.removeItem(DRAFT);
+      S.cart = Cart.emptyCart();
+      Cart.save(local, S.cart);
+      setBusy(false);
+      navigate('/order/confirmed', { replace: true });
+    } catch (err) {
+      setBusy(false);
+      handleError(err);
+    }
+  }
+
+  drawSummary();
+  main.replaceChildren(h('div', { class: 'wrap page' },
+    h('h1', null, L('checkout.title')),
+    h('p', { class: 'muted' }, L('checkout.intro')),
+    h('div', { class: 'cart-layout' }, form, summary)));
+  if (Date.now() < S.waitUntil) startWait(Math.ceil((S.waitUntil - Date.now()) / 1000));
+}
+
+// validation_failed details are a list of problems; find which form fields they name.
+function fieldsFromDetails(details) {
+  const out = {};
+  const text = JSON.stringify(details || '').toLowerCase();
+  if (text.includes('name')) out.name = 'checkout.nameRequired';
+  if (text.includes('phone')) out.phone = 'checkout.phoneInvalid';
+  if (text.includes('address')) out.address = 'checkout.tooLong';
+  if (text.includes('notes')) out.notes = 'checkout.tooLong';
+  return out;
+}
+
+async function renderDone(main) {
+  setTitle(L('done.title'));
+  let saved = null;
+  try { saved = JSON.parse(session.getItem('wallycell.lastOrder.v1') || 'null'); } catch { saved = null; }
+  const o = saved && saved.order;
+  if (!o || typeof o.reference !== 'string') {
+    main.replaceChildren(h('div', { class: 'wrap page narrow' }, h('h1', null, L('done.missing')), h('a', { class: 'btn primary', href: '/products' }, L('done.again'))));
+    return;
+  }
+  main.replaceChildren(h('div', { class: 'wrap page narrow' },
+    h('div', { class: 'done' },
+      h('div', { class: 'done-mark', 'aria-hidden': 'true' }, icon('check')),
+      h('h1', null, L('done.title')),
+      h('dl', { class: 'done-facts' },
+        h('div', null, h('dt', null, L('done.reference')), h('dd', null, bdi(o.reference, 'ref'))),
+        o.total ? h('div', null, h('dt', null, L('done.total')), h('dd', null, money(o.total, 'price big'))) : null),
+      Array.isArray(o.lines) && o.lines.length ? h('ul', { class: 'mini-lines' }, o.lines.map((l) => h('li', null,
+        h('span', { dir: 'auto' }, l.name), ' ', bdi('× ' + l.qty, 'qty'), l.lineTotal ? money(l.lineTotal) : null))) : null,
+      saved.replay ? h('p', { class: 'notice ok' }, L('done.replay')) : null,
+      h('p', null, L('done.next')),
+      S.profile && S.profile.phone ? h('p', null, h('a', { class: 'btn ghost', href: telHref(S.profile.phone) }, icon('call'), L('store.callUs'))) : null,
+      h('p', null, h('a', { class: 'btn primary', href: '/products' }, L('done.again'))))));
+}
+
+async function renderContentPage(main, r) {
+  if (!Content.contentPages(S.content).includes(r.page)) return renderNotFound(main);
+  const title = Content.pageTitle(S.content, r.page, S.lang);
+  setTitle(title.text);
+  const titleKey = ['nav.label', 'title', 'page.title', 'hero.title'].find((k) => Content.pick(S.content, r.page, k, S.lang));
+  const skipKeys = new Set(['nav.label', titleKey]);
+  const sections = Content.sections(S.content, r.page).map((s) => {
+    const parts = s.keys.filter((k) => !skipKeys.has(k)).map((k) => renderBlock(r.page, k)).filter(Boolean);
+    return parts.length ? h('section', { class: 'block', dataset: { section: s.name } }, parts) : null;
+  }).filter(Boolean);
+  main.replaceChildren(h('article', { class: 'wrap page content-page' },
+    h('h1', title.fallback ? { lang: 'en', dir: 'ltr' } : { dir: 'auto' }, title.text),
+    sections));
+}
+
+async function renderNotFound(main) {
+  setTitle(L('page.notFound'));
+  main.replaceChildren(h('div', { class: 'wrap page narrow' }, h('h1', null, L('page.notFound')), h('p', null, L('page.notFoundText')), h('a', { class: 'btn primary', href: '/' }, L('page.goHome'))));
+}
+
+// ---------- start ----------
+
+async function boot() {
+  const saved = local.getItem('wallycell.lang');
+  S.lang = LANGS.includes(saved) ? saved : (navigator.language || '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  applyLang();
+
+  // Store profile and content are small and shared by every page: load them first.
+  const [store, content] = await Promise.allSettled([api.store(), api.content()]);
+  if (store.status === 'fulfilled' && store.value && store.value.profile && typeof store.value.profile.name === 'string') {
+    S.profile = store.value.profile;
+    const langs = Array.isArray(S.profile.languages) ? S.profile.languages.filter((x) => LANGS.includes(x)) : [];
+    if (langs.length) {
+      S.langs = langs;
+      if (!langs.includes(S.lang)) { S.lang = langs[0]; applyLang(); }
+    }
+  }
+  if (content.status === 'fulfilled') S.content = Content.indexContent(content.value);
+
+  renderFooter();
+  await route({ focus: false });
+}
+
+// Keep the cart in step with other tabs.
+window.addEventListener('storage', (e) => {
+  if (e.key === 'wallycell.cart.v1') {
+    S.cart = Cart.load(local);
+    updateCartBadge();
+  }
+});
+
+boot();
+
+return {  };
+})();
+</script>
+</body>
+</html>

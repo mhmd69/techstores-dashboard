@@ -11,6 +11,23 @@ import * as Content from './content.js';
 
 const api = createApi({ base: API_BASE, storage: safeStorage('session') });
 
+// The single-file preview (opened from disk) has no server to answer /products,
+// so there the route lives after the # (#/products?q=x). The deployed site uses real paths.
+const PREVIEW = globalThis.WALLYCELL_PREVIEW || null;
+const HASH = !!PREVIEW || location.protocol === 'file:';
+function here() {
+  if (!HASH) return { path: location.pathname, search: location.search };
+  const raw = location.hash.slice(1) || '/';
+  const i = raw.indexOf('?');
+  return { path: i < 0 ? raw : raw.slice(0, i), search: i < 0 ? '' : raw.slice(i) };
+}
+function setUrl(path, replace) {
+  const url = HASH ? '#' + path : path;
+  if (replace) history.replaceState(null, '', url);
+  else history.pushState(null, '', url);
+}
+const asset = (v) => (PREVIEW && PREVIEW.assets && PREVIEW.assets[v]) || api.resolve(v);
+
 const S = {
   lang: 'en',
   langs: LANGS.slice(),
@@ -55,6 +72,7 @@ function h(tag, props, ...kids) {
       else if (k === 'text') el.textContent = v;
       else if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
       else if (k === 'dataset') Object.assign(el.dataset, v);
+      else if (k === 'href' && HASH && /^\/(?!\/)/.test(v)) el.setAttribute('href', '#' + v);
       else if (k in el && typeof v !== 'string') el[k] = v;
       else el.setAttribute(k, v === true ? '' : String(v));
     }
@@ -154,8 +172,7 @@ function telHref(n) {
 // ---------- routing ----------
 
 function navigate(path, { replace = false } = {}) {
-  if (replace) history.replaceState(null, '', path);
-  else history.pushState(null, '', path);
+  setUrl(path, replace);
   route({ focus: true, scroll: true });
 }
 
@@ -163,12 +180,24 @@ document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest && e.target.closest('a[href]');
   if (!a || a.target || a.hasAttribute('download')) return;
-  const url = new URL(a.href, location.href);
-  if (url.origin !== location.origin || !/^\/(products|cart|checkout|order|p\/|$)/.test(url.pathname)) return;
-  if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+  if (a.getAttribute('href') === '#main') { // skip link: move focus, keep the route
+    e.preventDefault();
+    document.getElementById('main').focus();
+    return;
+  }
+  let target;
+  if (HASH) {
+    const raw = a.getAttribute('href') || '';
+    if (!raw.startsWith('#/')) return;
+    target = new URL(raw.slice(1), 'http://x');
+  } else {
+    target = new URL(a.href, location.href);
+    if (target.origin !== location.origin) return;
+  }
+  if (!/^\/(products|cart|checkout|order|p\/|$)/.test(target.pathname)) return;
   e.preventDefault();
   closeMenu();
-  navigate(url.pathname + url.search);
+  navigate(target.pathname + target.search);
 });
 window.addEventListener('popstate', () => route({ focus: true, scroll: false }));
 
@@ -191,7 +220,7 @@ const PAGES = { home: renderHome, products: renderProducts, product: renderProdu
 
 async function route({ focus = false, scroll = false } = {}) {
   const token = ++S.renderToken;
-  const r = matchRoute(location.pathname);
+  const r = matchRoute(here().path);
   renderHeader(r.name);
   const main = document.getElementById('main');
   if (scroll) window.scrollTo(0, 0);
@@ -219,7 +248,7 @@ function closeMenu() {
 
 function renderHeader(current) {
   const top = document.getElementById('top');
-  const logo = S.profile && api.resolve(S.profile.logoUrl);
+  const logo = S.profile && asset(S.profile.logoUrl);
   const pages = Content.contentPages(S.content);
   const navLink = (href, label, active, fallback) =>
     h('a', { href, class: 'nav-link' + (active ? ' active' : ''), 'aria-current': active ? 'page' : null, lang: fallback ? 'en' : null, dir: fallback ? 'ltr' : null }, label);
@@ -238,7 +267,7 @@ function renderHeader(current) {
       navLink('/products', L('nav.products'), current === 'products' || current === 'product'),
       pages.slice(0, 4).map((p) => {
         const title = Content.pageTitle(S.content, p, S.lang);
-        return navLink('/p/' + p, title.text, location.pathname === '/p/' + p, title.fallback);
+        return navLink('/p/' + p, title.text, here().path === '/p/' + p, title.fallback);
       })),
     h('div', { class: 'top-actions' },
       other ? h('button', { class: 'lang-btn', type: 'button', lang: other, 'aria-label': L('lang.switchLabel'), on: { click: () => setLang(other) } }, icon('globe'), h('span', null, L('lang.switch'))) : null,
@@ -248,7 +277,7 @@ function renderHeader(current) {
 }
 
 function updateCartBadge() {
-  renderHeader(matchRoute(location.pathname).name);
+  renderHeader(matchRoute(here().path).name);
 }
 
 function storeCard() {
@@ -319,7 +348,7 @@ function renderBlock(page, key, { heading = 'h2' } = {}) {
     return h('ul', { ...a, class: 'block-list' }, b.value.map((x) => h('li', null, x)));
   }
   if (b.type === 'image') {
-    const src = api.resolve(b.value);
+    const src = asset(b.value);
     if (!src) return null;
     const alt = Content.pick(S.content, page, key + '.alt', S.lang);
     return h('img', { class: 'block-img', src, alt: alt && alt.type === 'text' ? alt.value : '', loading: 'lazy', decoding: 'async' });
@@ -464,7 +493,7 @@ function validProduct(p) {
 
 async function renderProducts(main, r, alive) {
   setTitle(L('products.title'));
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(here().search);
   const state = { q: (params.get('q') || '').slice(0, 100), category: (params.get('category') || '').slice(0, 100), cursor: null, items: [], done: false, loading: false };
 
   const input = h('input', { type: 'search', id: 'q', name: 'q', value: state.q, placeholder: L('products.searchPlaceholder'), autocomplete: 'off', maxlength: 100, enterkeyhint: 'search' });
@@ -478,7 +507,7 @@ async function renderProducts(main, r, alive) {
     if (state.q) q.set('q', state.q);
     if (state.category) q.set('category', state.category);
     const s = q.toString();
-    history.replaceState(null, '', '/products' + (s ? '?' + s : ''));
+    setUrl('/products' + (s ? '?' + s : ''), true);
   }
 
   function drawChips() {

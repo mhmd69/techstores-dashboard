@@ -6,6 +6,23 @@ A static site (plain HTML, CSS and JavaScript, no build step) for Cloudflare Pag
 - API: `https://pos-wallycell.evolve-tech.org`, and only `/api/public/*` is used
 - API docs: [docs/LANDING-PAGE-GUIDE.md](docs/LANDING-PAGE-GUIDE.md), [docs/API-CONTRACT.md](docs/API-CONTRACT.md), [docs/openapi.public.json](docs/openapi.public.json)
 
+## Look at it without running anything
+
+Open [`preview/wallycell-preview.html`](preview/wallycell-preview.html) in a browser by double-clicking it. It is the whole page in one file, with the mock API and sample data built in.
+
+- **No network:** it makes no network requests, and nothing in it reaches the shop.
+- **Routes:** they live after the `#` (`#/products`, `#/cart`), because a file has no server behind it.
+- **Banner:** a yellow bar on top marks it as a preview.
+- **Sample data:** it restarts each time the page is reloaded.
+
+Rebuild it after changing the page:
+
+```bash
+npm run preview
+```
+
+It is not deployed: Cloudflare only publishes `landing/public`.
+
 ## Run it locally
 
 You need Node 20 or newer. There is nothing to install.
@@ -83,6 +100,12 @@ This drives Chromium through the whole site against the mock, in English on desk
 - RTL layout with no sideways scroll
 - an empty store and an unreachable API
 - no console errors and no CSP violations
+
+```bash
+npm run test:preview
+```
+
+This opens the one-file preview from disk and walks the main flow. It checks that there are no errors and no network requests.
 
 `node tests/e2e.js <folder>` also saves screenshots. It needs Playwright with Chromium available to `require('playwright')`.
 
@@ -179,7 +202,7 @@ Customers see messages from the page's own English and Arabic strings, picked by
 | Item | Status |
 |---|---|
 | Pages above, English and Arabic with RTL, cart, ordering, error handling, ETag caching | Implemented |
-| Mock API (`dev/mock-server.js`) | Simulated: local testing only, never deployed. The real API was not live when this was built. |
+| Mock API (`dev/mock-api.js`, used by `dev/mock-server.js` and the one-file preview) | Simulated: local testing only, never deployed. The real API was not live when this was built. |
 | Product photos | Planned in the API. Cards show a drawing by category until the API has images. |
 | Order status page, online payment | Planned in the API. The page only shows the reference and says the store will call. |
 | Arabic store profile (address, hours) | The API has one profile with no Arabic fields, so it is shown as sent. |
@@ -201,7 +224,8 @@ landing/
     js/content.js    <- content blocks, language fallback, safe links
     js/i18n.js       <- English and Arabic interface strings
     js/config.js     <- API base URL
-  dev/               <- mock API and dev server (not deployed)
+  dev/               <- mock API (mock-api.js), dev server, preview builder (not deployed)
+  preview/           <- wallycell-preview.html, the one-file preview (not deployed)
   tests/             <- unit tests and browser test
   docs/              <- API guide and contract this page is built against
 ```

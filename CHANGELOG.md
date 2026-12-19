@@ -7,7 +7,8 @@
 - Money in integer minor units, USD and LBP, currency shown next to every amount. A cart holds one currency only.
 - Orders send an `Idempotency-Key` (UUID v4) that is reused on retry, double click and reload, and renewed when the order changes. Includes the hidden `website` field and messages for 409, 422 and 429 (with a `Retry-After` countdown).
 - Simulated: `landing/dev/mock-server.js` mocks the API from the contract for local testing; the real API is not live yet.
-- Tests: 16 unit tests and a 70-check browser test (`landing/tests`). The dashboard prototype, `server/` and `assets/` are unchanged.
+- One-file preview: `landing/preview/wallycell-preview.html` opens by double-click, with the mock API and sample data built in and no network use (`npm run preview` rebuilds it).
+- Tests: 16 unit tests, a 70-check browser test and a 13-check preview test (`landing/tests`). The dashboard prototype, `server/` and `assets/` are unchanged.
 
 ## v6.8.1 (0.6.9) — Full QA with the Playwright MCP server
 
