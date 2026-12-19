@@ -130,9 +130,9 @@ How the deployed site behaves:
 
 | Path | Page | API calls |
 |---|---|---|
-| `/` | Home, built to sell: 3D phone hero whose screen and spotlight card cycle through products in stock (with Add to cart), a moving strip of shop facts, category tiles, "In the shop" grid, category shelves, published `home` blocks, WhatsApp call to action, store contact details | `store`, `content`, `products?limit=50` |
+| `/` | Home, built to sell: hero with phone drawings and a glass card cycling through products in stock (with Add to cart), category tiles, panels for the biggest categories, "In the shop" grid, published `home` blocks, WhatsApp banner, store contact details | `store`, `content`, `products?limit=50` |
 | `/products?q=&category=` | List with search (350 ms debounce), category chips and "Load more" (`nextCursor`) | `products` |
-| `/products/:id` | Product detail: 3D stage you can drag to turn, buy box with Add to cart and Buy now, sticky buy bar on phones, "More in this category" shelf | `products/{id}`, `products?category=` |
+| `/products/:id` | Product detail: large drawing, buy box with Add to cart and Buy now, sticky buy bar on phones, "More in this category" shelf | `products/{id}`, `products?category=` |
 | `/cart` | Cart, which re-checks price and stock of each line | `products/{id}` per line |
 | `/checkout` | Order form with the hidden honeypot field `website` | `POST orders` |
 | `/order/confirmed` | Reference and total as returned by the server | none |
@@ -142,14 +142,17 @@ There is no categories endpoint, so the chips are built from the categories of t
 
 A product shows its name in the page language (`nameAr`, or `name` if that is `null`) and its own price and currency. Availability is only "In stock" or "Out of stock", because the API sends no stock numbers.
 
-## Design and motion
+## Design
 
-The look is dark and sales-first. Buying is never more than one tap away: every card has Add to cart, which flies the product picture into the cart button and opens a mini cart drawer (lines, quantity, estimated total, Checkout).
+Clean, sales-first layout in the style of big electronics shops, with a frosted glass look and **light and dark modes**:
 
-- [`public/js/fx.js`](public/js/fx.js) holds every effect: reveal on scroll, 3D tilt with glare on cards and category tiles, the hero phone that follows the pointer and the scroll, drag to turn on the product page, magnetic buttons, fly to cart, the spotlight carousel and the scroll progress line.
-- 3D is plain CSS (`perspective`, `preserve-3d`, stacked layers for thickness). No WebGL, no libraries, nothing loaded from other sites, so the CSP stays `script-src 'self'; style-src 'self'`. Effects set CSS variables through `element.style`, which the CSP allows.
-- Visitors who ask for reduced motion get no animation at all (the CSS turns them off and `fx.js` skips them). Pointer effects only run with a mouse or pen.
-- Everything shown still comes from the API: names, prices, currencies and "In stock". The shop facts in the moving strip are the ordering rules (pay on pickup or delivery, USD or LBP, the store calls to confirm), not offers. Category counts are shown only when the whole catalog came back in one page.
+- **Theme:** a sun/moon button in the header. The visitor's choice is kept in `localStorage` (`wallycell.theme`); before they choose, the page follows the system setting.
+- **Glass:** panels, cards, header, drawer and buttons use translucent backgrounds with `backdrop-filter` blur over a soft still colour wash. Nothing is 3D.
+- **Home:** a bar of shop facts and the store phone above the header, a header search box, a hero with two realistic phone drawings and a glass card that cycles through products in stock (with Add to cart), "Shop by category" tiles, big panels for the largest categories, the "In the shop" grid, published `home` blocks, a WhatsApp banner and a row of shop facts.
+- **Product drawings:** [`public/js/art.js`](public/js/art.js) draws a realistic SVG for each kind of product (phone front and back, tablet, watch, earbuds, charger, cable, case, prepaid card, storage, box). Colours are picked from the product id. They stand in until the API has product photos.
+- **Buying:** every card has Add to cart, which flies the picture to the cart and opens the mini cart drawer. The product page has Add to cart, Buy now and a sticky buy bar on phones.
+- **Motion** is light and flat (fade-in, fly to cart, drawer slide) and is off under reduced motion. [`public/js/fx.js`](public/js/fx.js) holds it.
+- Everything shown still comes from the API. The shop facts are the ordering rules, not offers. Category counts are shown only when the whole catalog came back in one page.
 
 ## How the page uses content
 
@@ -211,7 +214,7 @@ Customers see messages from the page's own English and Arabic strings, picked by
 | Item | Status |
 |---|---|
 | Pages above, English and Arabic with RTL, cart, ordering, error handling, ETag caching | Implemented |
-| Dark sales-first design, CSS 3D, motion, mini cart drawer, Buy now | Implemented. All motion is off under reduced motion. |
+| Sales-first glass design, light and dark modes, product drawings, mini cart drawer, Buy now | Implemented. Motion is off under reduced motion. |
 | Mock API (`dev/mock-api.js`, used by `dev/mock-server.js` and the one-file preview) | Simulated: local testing only, never deployed. The real API was not live when this was built. |
 | Product photos | Planned in the API. Cards show a drawing by category until the API has images. |
 | Order status page, online payment | Planned in the API. The page only shows the reference and says the store will call. |
@@ -234,7 +237,8 @@ landing/
     js/content.js    <- content blocks, language fallback, safe links
     js/i18n.js       <- English and Arabic interface strings
     js/config.js     <- API base URL
-    js/fx.js         <- motion and 3D effects (all optional)
+    js/fx.js         <- light motion (fade-in, fly to cart, carousel)
+    js/art.js        <- SVG product drawings until the API has photos
   dev/               <- mock API (mock-api.js), dev server, preview builder (not deployed)
   preview/           <- wallycell-preview.html, the one-file preview (not deployed)
   tests/             <- unit tests and browser test

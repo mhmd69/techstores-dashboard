@@ -60,7 +60,7 @@ const parts = [
   wrap('mock-data', fs.readFileSync(path.join(HERE, 'mock-data.js'), 'utf8')),
   wrap('mock-api', fs.readFileSync(path.join(HERE, 'mock-api.js'), 'utf8')),
   `(() => {${shim}})();\n`,
-  ...['money', 'i18n', 'api', 'cart', 'order', 'content', 'config', 'fx', 'app'].map((m) => wrap(m, read(`public/js/${m}.js`))),
+  ...['money', 'i18n', 'api', 'cart', 'order', 'content', 'config', 'fx', 'art', 'app'].map((m) => wrap(m, read(`public/js/${m}.js`))),
 ];
 const js = ('const __mods = {};\n' + parts.join('\n')).replace(/<\/script/gi, '<\\/script');
 

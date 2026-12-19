@@ -1,5 +1,14 @@
 # Changelog
 
+## Landing page v0.3 (landing-v1) — glass design, light and dark modes
+
+- Removed all 3D (tilting phone, floating icons, drag to turn, tilting cards), as asked.
+- New clean layout like big electronics shops: shop-facts bar, header search, hero with realistic phone drawings and a glass "in the shop" card, category tiles, category panels, "In the shop" grid, WhatsApp banner, shop-facts row.
+- Light and dark modes with a header switch; follows the system until the visitor chooses.
+- Frosted glass look on panels, cards, header and drawer.
+- New `landing/public/js/art.js`: realistic SVG drawings per product kind, used until the API has photos.
+- Tests: 16 unit, 70 browser checks, 13 preview checks pass.
+
 ## Landing page v0.2 (landing-v1) — sales-first redesign
 
 - Dark design focused on selling. Home: 3D phone hero that turns with the pointer and shows products in stock on its screen, with a spotlight card to add them to the cart; moving strip of shop facts; category tiles; "In the shop" grid; category shelves; WhatsApp call to action.

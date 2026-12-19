@@ -1,4 +1,4 @@
-// Motion and 3D effects. Pure decoration: every effect is skipped when the visitor
+// Motion effects (no 3D). Pure decoration: every effect is skipped when the visitor
 // asks for reduced motion, and pointer effects only run with a fine pointer (mouse/pen).
 
 const mq = (q) => (typeof matchMedia === 'function' ? matchMedia(q) : { matches: false, addEventListener() {} });
@@ -19,85 +19,6 @@ export function reveal(root) {
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   }
   els.forEach((e) => io.observe(e));
-}
-
-// ---- 3D tilt with a moving light glare ----
-export function tilt(el, max = 10) {
-  if (!hoverOk()) return el;
-  let raf = 0;
-  let px = 0.5;
-  let py = 0.5;
-  const draw = () => {
-    raf = 0;
-    const flip = document.documentElement.dir === 'rtl' ? -1 : 1;
-    el.style.setProperty('--ry', ((px - 0.5) * 2 * max * flip).toFixed(2) + 'deg');
-    el.style.setProperty('--rx', ((0.5 - py) * 2 * max).toFixed(2) + 'deg');
-    el.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
-    el.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
-  };
-  el.addEventListener('pointermove', (e) => {
-    const r = el.getBoundingClientRect();
-    px = (e.clientX - r.left) / r.width;
-    py = (e.clientY - r.top) / r.height;
-    el.classList.add('tilting');
-    if (!raf) raf = requestAnimationFrame(draw);
-  });
-  el.addEventListener('pointerleave', () => {
-    px = 0.5; py = 0.5;
-    el.classList.remove('tilting');
-    if (!raf) raf = requestAnimationFrame(draw);
-  });
-  return el;
-}
-
-// ---- the hero device follows the pointer and the scroll ----
-export function followPointer(stage, target, { x = 18, y = 12 } = {}) {
-  if (!motionOk()) return;
-  let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-  const loop = () => {
-    cx += (tx - cx) * 0.08;
-    cy += (ty - cy) * 0.08;
-    const s = Math.min(1, window.scrollY / 600);
-    target.style.setProperty('--py', (cx * x - 18 + s * 40).toFixed(2) + 'deg');
-    target.style.setProperty('--px', (cy * -y + 6 - s * 10).toFixed(2) + 'deg');
-    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(loop) : 0;
-  };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
-  const onMove = (e) => {
-    if (!stage.isConnected) { window.removeEventListener('pointermove', onMove); window.removeEventListener('scroll', kick); return; }
-    tx = e.clientX / window.innerWidth - 0.5;
-    ty = e.clientY / window.innerHeight - 0.5;
-    if (document.documentElement.dir === 'rtl') tx = -tx;
-    kick();
-  };
-  if (finePointer.matches) window.addEventListener('pointermove', onMove, { passive: true });
-  window.addEventListener('scroll', kick, { passive: true });
-  kick();
-}
-
-// ---- drag to spin (product page stage) ----
-export function dragSpin(stage, target) {
-  if (!motionOk()) return;
-  let down = false, startX = 0, base = 0, angle = -20;
-  const set = () => target.style.setProperty('--spin', angle.toFixed(1) + 'deg');
-  set();
-  stage.addEventListener('pointerdown', (e) => { down = true; startX = e.clientX; base = angle; stage.setPointerCapture(e.pointerId); stage.classList.add('grabbing'); });
-  stage.addEventListener('pointermove', (e) => { if (!down) return; angle = base + (e.clientX - startX) * 0.6; set(); });
-  const up = () => { down = false; stage.classList.remove('grabbing'); };
-  stage.addEventListener('pointerup', up);
-  stage.addEventListener('pointercancel', up);
-}
-
-// ---- magnetic buttons: they lean a little toward the pointer ----
-export function magnetic(el, strength = 0.25) {
-  if (!hoverOk()) return el;
-  el.addEventListener('pointermove', (e) => {
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', ((e.clientX - r.left - r.width / 2) * strength).toFixed(1) + 'px');
-    el.style.setProperty('--my', ((e.clientY - r.top - r.height / 2) * strength).toFixed(1) + 'px');
-  });
-  el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', '0px'); el.style.setProperty('--my', '0px'); });
-  return el;
 }
 
 // ---- fly a copy of the product picture into the cart button ----
