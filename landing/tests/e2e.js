@@ -270,6 +270,27 @@ try {
   await shot(page, '12-empty-store');
   await page.context().close();
 
+  // ---------------- Header and hero photo ----------------
+  console.log('Header and hero photo');
+  page = await newPage();
+  await page.route('**/api/public/content*', async (route) => {
+    const res = await route.fetch({ headers: { ...route.request().headers(), 'if-none-match': '' } });
+    const body = await res.json();
+    body.blocks.push({ page: 'home', key: 'hero.image', locale: 'en', type: 'image', value: '/uploads/logo.svg' },
+      { page: 'home', key: 'hero.image.alt', locale: 'en', type: 'text', value: 'Shop front' });
+    await route.fulfill({ response: res, json: body });
+  });
+  await page.goto(BASE + '/');
+  await page.waitForSelector('.featured .card');
+  check(await page.locator('.hero-photo').getAttribute('alt') === 'Shop front' && await page.locator('.hero-phones').count() === 0, 'a published hero.image photo replaces the phone drawings');
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await page.waitForTimeout(300);
+  check(await page.evaluate(() => document.querySelector('.topbar').getBoundingClientRect().top === 0), 'top bar and header stay on screen while scrolling');
+  await page.click('.theme-btn');
+  const theme = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('wallycell.theme')]);
+  check(theme[0] === theme[1] && (theme[0] === 'dark' || theme[0] === 'light'), 'theme button switches and remembers the theme', theme);
+  await page.context().close();
+
   // ---------------- API down ----------------
   console.log('API unreachable');
   page = await newPage();

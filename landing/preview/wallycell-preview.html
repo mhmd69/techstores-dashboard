@@ -263,6 +263,7 @@ html[lang="ar"] .hero h1 { line-height: 1.3; letter-spacing: 0; }
 
 .hero-art { position: relative; min-height: 440px; display: grid; place-items: center; }
 .hero-phones { width: min(460px, 100%); }
+.hero-photo { display: block; width: 100%; max-height: 480px; object-fit: contain; border-radius: 24px; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .25)); }
 .hero-phones-svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .25)); }
 .spot { position: absolute; inset-inline-start: -6%; bottom: 4%; width: min(330px, 88%); padding: 12px; border-radius: 24px; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--glass-strong); }
 .spot.swap { animation: swap .5s var(--ease); }
@@ -407,7 +408,7 @@ section.block { padding-block: 40px 8px; }
 .content-page section.block { padding-block: 20px 4px; }
 
 /* ---------- product list controls ---------- */
-.toolbar { position: sticky; top: 70px; z-index: 20; margin-inline: -16px; padding: 12px 16px; background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); margin-block-end: 18px; border-radius: 0 0 20px 20px; }
+.toolbar { position: sticky; top: 108px; z-index: 20; margin-inline: -16px; padding: 12px 16px; background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); margin-block-end: 18px; border-radius: 0 0 20px 20px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-block-end: 6px; }
 .page-head h1 { margin: 0; }
 .count-line { color: var(--muted); font-size: .9rem; margin: 0; }
@@ -506,7 +507,7 @@ body.drawer-open { overflow: hidden; }
   .line { grid-template-columns: 64px minmax(0, 1fr); }
   .line-side { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
 }
-.summary { background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--glass-hi), var(--shadow); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-radius: 24px; padding: 22px; display: grid; gap: 12px; position: sticky; top: 92px; }
+.summary { background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--glass-hi), var(--shadow); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-radius: 24px; padding: 22px; display: grid; gap: 12px; position: sticky; top: 124px; }
 .summary h2 { font-size: 1.15rem; margin: 0; }
 .summary p { margin: 0; }
 .sum-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 700; }
@@ -2463,7 +2464,7 @@ function renderHeader(current) {
   const menuBtn = h('button', { class: 'menu-btn icon-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'nav', 'aria-label': L('nav.menu'),
     on: { click: (e) => { const open = top.classList.toggle('menu-open'); e.currentTarget.setAttribute('aria-expanded', String(open)); } } }, icon('menu'));
 
-  top.replaceChildren(h('div', { class: 'wrap top-row' },
+  top.replaceChildren(topbar(), h('div', { class: 'wrap top-row' },
     h('a', { class: 'brand', href: '/' },
       logo ? h('img', { class: 'brand-logo', src: logo, alt: '', width: 36, height: 36, decoding: 'async' }) : h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, storeName().trim().charAt(0).toUpperCase()),
       h('span', { class: 'brand-name', dir: 'auto' }, storeName())),
@@ -2532,12 +2533,10 @@ function setTheme(theme) {
   updateCartBadge();
 }
 
-// Thin bar above the header with the ordering rules and the store phone.
-function renderTopbar() {
-  let bar = document.getElementById('topbar');
-  if (!bar) { bar = h('div', { id: 'topbar', class: 'topbar' }); document.getElementById('top').before(bar); }
+// Thin bar at the top of the sticky header: the ordering rules and the store phone.
+function topbar() {
   const phone = S.profile && S.profile.phone;
-  bar.replaceChildren(h('div', { class: 'wrap topbar-row' },
+  return h('div', { class: 'topbar' }, h('div', { class: 'wrap topbar-row' },
     h('ul', { class: 'topbar-facts' }, TRUST.slice(0, 3).map(([ic, key]) => h('li', null, icon(ic), L(key)))),
     phone ? h('a', { class: 'topbar-phone', href: telHref(phone) }, icon('call'), bdi(phone)) : null));
 }
@@ -2554,7 +2553,6 @@ function setLang(lang) {
   S.lang = lang;
   local.setItem('wallycell.lang', lang);
   applyLang();
-  renderTopbar();
   renderFooter();
   route({ focus: false });
 }
@@ -2796,11 +2794,15 @@ function secHead(title, link) {
 async function renderHome(main, r, alive) {
   setTitle('');
   const hero = Content.pick(S.content, 'home', 'hero.title', S.lang);
-  const heroBits = Content.keysOf(S.content, 'home').filter((k) => k.startsWith('hero.') && k !== 'hero.title').map((k) => renderBlock('home', k)).filter(Boolean);
+  // A photo published as the home "hero.image" block takes the place of the phone drawings.
+  const heroPhoto = Content.pick(S.content, 'home', 'hero.image', S.lang);
+  const heroBits = Content.keysOf(S.content, 'home').filter((k) => k.startsWith('hero.') && k !== 'hero.title' && !(heroPhoto && /^hero\.image(\.alt)?$/.test(k))).map((k) => renderBlock('home', k)).filter(Boolean);
 
   // ----- hero: text on the start side, two phones and a glass "in the shop" card on the other -----
   const spot = h('div', { class: 'spot glass', role: 'group', 'aria-label': L('home.spotlight'), hidden: true });
-  const phones = h('div', { class: 'hero-phones' }, heroPhones(1));
+  const photo = heroPhoto && heroPhoto.type === 'image' ? renderBlock('home', 'hero.image') : null;
+  if (photo) photo.className = 'hero-photo';
+  const phones = photo || h('div', { class: 'hero-phones' }, heroPhones(1));
   const catCta = h('a', { class: 'btn glass-btn', href: '/products', hidden: true });
   const heroEl = h('section', { class: 'wrap hero-wrap' }, h('div', { class: 'hero' },
     h('div', { class: 'hero-text' },
@@ -3458,7 +3460,6 @@ async function boot() {
   const bar = h('div', { class: 'progress', 'aria-hidden': 'true' });
   document.body.append(bar);
   FX.scrollProgress(bar);
-  renderTopbar();
   renderFooter();
   await route({ focus: false });
 }

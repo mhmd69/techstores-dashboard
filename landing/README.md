@@ -149,6 +149,8 @@ Clean, sales-first layout in the style of big electronics shops, with a frosted 
 - **Theme:** a sun/moon button in the header. The visitor's choice is kept in `localStorage` (`wallycell.theme`); before they choose, the page follows the system setting.
 - **Glass:** panels, cards, header, drawer and buttons use translucent backgrounds with `backdrop-filter` blur over a soft still colour wash. Nothing is 3D.
 - **Home:** a bar of shop facts and the store phone above the header, a header search box, a hero with two realistic phone drawings and a glass card that cycles through products in stock (with Add to cart), "Shop by category" tiles, big panels for the largest categories, the "In the shop" grid, published `home` blocks, a WhatsApp banner and a row of shop facts.
+- **Header:** the shop-facts bar and the header stay at the top of the screen while scrolling.
+- **Real photos:** publish a `home` block `hero.image` (type `image`, with an optional `hero.image.alt` text block) and the hero shows that photo in place of the phone drawings. Product photos will show once the API adds an image field (planned).
 - **Product drawings:** [`public/js/art.js`](public/js/art.js) draws a realistic SVG for each kind of product (phone front and back, tablet, watch, earbuds, charger, cable, case, prepaid card, storage, box). Colours are picked from the product id. They stand in until the API has product photos.
 - **Buying:** every card has Add to cart, which flies the picture to the cart and opens the mini cart drawer. The product page has Add to cart, Buy now and a sticky buy bar on phones.
 - **Motion** is light and flat (fade-in, fly to cart, drawer slide) and is off under reduced motion. [`public/js/fx.js`](public/js/fx.js) holds it.

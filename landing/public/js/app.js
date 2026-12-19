@@ -266,7 +266,7 @@ function renderHeader(current) {
   const menuBtn = h('button', { class: 'menu-btn icon-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'nav', 'aria-label': L('nav.menu'),
     on: { click: (e) => { const open = top.classList.toggle('menu-open'); e.currentTarget.setAttribute('aria-expanded', String(open)); } } }, icon('menu'));
 
-  top.replaceChildren(h('div', { class: 'wrap top-row' },
+  top.replaceChildren(topbar(), h('div', { class: 'wrap top-row' },
     h('a', { class: 'brand', href: '/' },
       logo ? h('img', { class: 'brand-logo', src: logo, alt: '', width: 36, height: 36, decoding: 'async' }) : h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, storeName().trim().charAt(0).toUpperCase()),
       h('span', { class: 'brand-name', dir: 'auto' }, storeName())),
@@ -335,12 +335,10 @@ function setTheme(theme) {
   updateCartBadge();
 }
 
-// Thin bar above the header with the ordering rules and the store phone.
-function renderTopbar() {
-  let bar = document.getElementById('topbar');
-  if (!bar) { bar = h('div', { id: 'topbar', class: 'topbar' }); document.getElementById('top').before(bar); }
+// Thin bar at the top of the sticky header: the ordering rules and the store phone.
+function topbar() {
   const phone = S.profile && S.profile.phone;
-  bar.replaceChildren(h('div', { class: 'wrap topbar-row' },
+  return h('div', { class: 'topbar' }, h('div', { class: 'wrap topbar-row' },
     h('ul', { class: 'topbar-facts' }, TRUST.slice(0, 3).map(([ic, key]) => h('li', null, icon(ic), L(key)))),
     phone ? h('a', { class: 'topbar-phone', href: telHref(phone) }, icon('call'), bdi(phone)) : null));
 }
@@ -357,7 +355,6 @@ function setLang(lang) {
   S.lang = lang;
   local.setItem('wallycell.lang', lang);
   applyLang();
-  renderTopbar();
   renderFooter();
   route({ focus: false });
 }
@@ -599,11 +596,15 @@ function secHead(title, link) {
 async function renderHome(main, r, alive) {
   setTitle('');
   const hero = Content.pick(S.content, 'home', 'hero.title', S.lang);
-  const heroBits = Content.keysOf(S.content, 'home').filter((k) => k.startsWith('hero.') && k !== 'hero.title').map((k) => renderBlock('home', k)).filter(Boolean);
+  // A photo published as the home "hero.image" block takes the place of the phone drawings.
+  const heroPhoto = Content.pick(S.content, 'home', 'hero.image', S.lang);
+  const heroBits = Content.keysOf(S.content, 'home').filter((k) => k.startsWith('hero.') && k !== 'hero.title' && !(heroPhoto && /^hero\.image(\.alt)?$/.test(k))).map((k) => renderBlock('home', k)).filter(Boolean);
 
   // ----- hero: text on the start side, two phones and a glass "in the shop" card on the other -----
   const spot = h('div', { class: 'spot glass', role: 'group', 'aria-label': L('home.spotlight'), hidden: true });
-  const phones = h('div', { class: 'hero-phones' }, heroPhones(1));
+  const photo = heroPhoto && heroPhoto.type === 'image' ? renderBlock('home', 'hero.image') : null;
+  if (photo) photo.className = 'hero-photo';
+  const phones = photo || h('div', { class: 'hero-phones' }, heroPhones(1));
   const catCta = h('a', { class: 'btn glass-btn', href: '/products', hidden: true });
   const heroEl = h('section', { class: 'wrap hero-wrap' }, h('div', { class: 'hero' },
     h('div', { class: 'hero-text' },
@@ -1261,7 +1262,6 @@ async function boot() {
   const bar = h('div', { class: 'progress', 'aria-hidden': 'true' });
   document.body.append(bar);
   FX.scrollProgress(bar);
-  renderTopbar();
   renderFooter();
   await route({ focus: false });
 }

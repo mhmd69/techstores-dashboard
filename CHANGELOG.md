@@ -1,5 +1,11 @@
 # Changelog
 
+## Landing page v0.3.1 (landing-v1)
+
+- The shop-facts bar now stays at the top with the header while scrolling.
+- A `hero.image` photo published in the home content replaces the phone drawings in the hero.
+- Browser checks for both, and for the theme switch (73 checks pass).
+
 ## Landing page v0.3 (landing-v1) — glass design, light and dark modes
 
 - Removed all 3D (tilting phone, floating icons, drag to turn, tilting cards), as asked.

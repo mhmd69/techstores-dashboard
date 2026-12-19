@@ -253,6 +253,7 @@ html[lang="ar"] .hero h1 { line-height: 1.3; letter-spacing: 0; }
 
 .hero-art { position: relative; min-height: 440px; display: grid; place-items: center; }
 .hero-phones { width: min(460px, 100%); }
+.hero-photo { display: block; width: 100%; max-height: 480px; object-fit: contain; border-radius: 24px; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .25)); }
 .hero-phones-svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .25)); }
 .spot { position: absolute; inset-inline-start: -6%; bottom: 4%; width: min(330px, 88%); padding: 12px; border-radius: 24px; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--glass-strong); }
 .spot.swap { animation: swap .5s var(--ease); }
@@ -397,7 +398,7 @@ section.block { padding-block: 40px 8px; }
 .content-page section.block { padding-block: 20px 4px; }
 
 /* ---------- product list controls ---------- */
-.toolbar { position: sticky; top: 70px; z-index: 20; margin-inline: -16px; padding: 12px 16px; background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); margin-block-end: 18px; border-radius: 0 0 20px 20px; }
+.toolbar { position: sticky; top: 108px; z-index: 20; margin-inline: -16px; padding: 12px 16px; background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); margin-block-end: 18px; border-radius: 0 0 20px 20px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-block-end: 6px; }
 .page-head h1 { margin: 0; }
 .count-line { color: var(--muted); font-size: .9rem; margin: 0; }
@@ -496,7 +497,7 @@ body.drawer-open { overflow: hidden; }
   .line { grid-template-columns: 64px minmax(0, 1fr); }
   .line-side { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
 }
-.summary { background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--glass-hi), var(--shadow); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-radius: 24px; padding: 22px; display: grid; gap: 12px; position: sticky; top: 92px; }
+.summary { background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--glass-hi), var(--shadow); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-radius: 24px; padding: 22px; display: grid; gap: 12px; position: sticky; top: 124px; }
 .summary h2 { font-size: 1.15rem; margin: 0; }
 .summary p { margin: 0; }
 .sum-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 700; }
