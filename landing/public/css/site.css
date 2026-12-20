@@ -1,11 +1,11 @@
-/* Arabic text: Readex Pro (SIL Open Font License, see /fonts/OFL-readex-pro.txt), served from this site.
+/* Arabic text: Alexandria (SIL Open Font License, see /fonts/OFL-alexandria.txt), served from this site.
    Arabic letters only; Latin letters and digits keep the main font. */
 @font-face {
-  font-family: "Readex Pro";
+  font-family: "Alexandria";
   font-style: normal;
   font-display: swap;
-  font-weight: 160 700;
-  src: url(/fonts/readex-pro-arabic.woff2) format("woff2");
+  font-weight: 100 900;
+  src: url(/fonts/alexandria-arabic.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
 /* Wallycell storefront. Light and dark themes, frosted glass panels, no 3D.
@@ -83,7 +83,7 @@
   --radius: 22px;
   --radius-sm: 14px;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-ar: "Readex Pro", "Inter", "Noto Kufi Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", "Dubai", system-ui, sans-serif;
+  --font-ar: "Alexandria", "Inter", "Noto Kufi Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", "Dubai", system-ui, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --blur: blur(22px) saturate(1.7);
 }

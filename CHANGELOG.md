@@ -1,5 +1,10 @@
 # Changelog
 
+## Landing page v0.3.5 (landing-v1) — Alexandria Arabic font
+
+- Arabic text now uses Alexandria (open licence, 31 KB, served from the site) in place of Readex Pro, as asked.
+- Tests: 16 unit, 82 browser checks, 14 preview checks pass.
+
 ## Landing page v0.3.4 (landing-v1) — detachable header
 
 - When the page is scrolled, the header detaches into a floating rounded glass bar with a gap around it, and attaches again at the top. The page does not jump; the phone menu still works.
