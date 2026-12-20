@@ -1,5 +1,10 @@
 # Changelog
 
+## Landing page v0.3.3 (landing-v1) — modern Arabic font
+
+- Arabic text now uses Readex Pro (open licence, 23 KB, served from the site; the CSP is unchanged). Before, it fell back to whatever font the device had.
+- The one-file preview has the font built in. Tests: 79 browser checks pass.
+
 ## Landing page v0.3.2 (landing-v1) — realistic photos
 
 - Realistic studio photos (AI-made, generic placeholders) in the hero, category tiles and category panels, in place of the drawings there. Light mode blends them into the page; dark mode shows them on rounded light tiles.

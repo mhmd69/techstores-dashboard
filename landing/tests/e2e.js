@@ -225,6 +225,8 @@ try {
   check((await page.locator('.card-name').first().textContent()).includes('آيفون'), 'nameAr used for products');
   check(await page.locator('.card-name', { hasText: 'Lightning cable' }).count() <= 1, 'product with nameAr null falls back to name');
   check(await noOverflow(page), 'no sideways scroll (Arabic home)');
+  const arFont = await page.evaluate(async () => { await document.fonts.ready; return [getComputedStyle(document.body).fontFamily, document.fonts.check('16px "Readex Pro"', 'هواتف'), [...document.fonts].some((f) => f.family.includes('Readex') && f.status === 'loaded')]; });
+  check(arFont[0].startsWith('"Readex Pro"') && arFont[1] && arFont[2], 'Arabic text uses the Readex Pro font, served from this site', arFont);
   await shot(page, '08-home-ar-phone');
   await page.click('.menu-btn');
   await page.click('.nav-link:has-text("من نحن")');

@@ -68,7 +68,8 @@ const parts = [
 ];
 const js = ('const __mods = {};\n' + parts.join('\n')).replace(/<\/script/gi, '<\\/script');
 
-const css = read('public/css/site.css') + `
+const fontData = 'data:font/woff2;base64,' + fs.readFileSync(path.join(ROOT, 'public/fonts/readex-pro-arabic.woff2')).toString('base64');
+const css = read('public/css/site.css').replace('url(/fonts/readex-pro-arabic.woff2)', `url(${fontData})`) + `
 /* Preview only */
 .preview-bar { background: #fff4dc; color: #6b4200; border-block-end: 1px solid #f1d9a6; font-size: .85rem; padding: 8px 0; }
 .preview-bar .wrap { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }

@@ -150,6 +150,7 @@ Clean, sales-first layout in the style of big electronics shops, with a frosted 
 - **Glass:** panels, cards, header, drawer and buttons use translucent backgrounds with `backdrop-filter` blur over a soft still colour wash. Nothing is 3D.
 - **Home:** a bar of shop facts and the store phone above the header, a header search box, a hero with two realistic phone drawings and a glass card that cycles through products in stock (with Add to cart), "Shop by category" tiles, big panels for the largest categories, the "In the shop" grid, published `home` blocks, a WhatsApp banner and a row of shop facts.
 - **Header:** the shop-facts bar and the header stay at the top of the screen while scrolling.
+- **Arabic font:** Readex Pro, a modern geometric Arabic typeface (SIL Open Font License, licence in `public/fonts/`). Only the Arabic letters (23 KB, variable weight) are served, from this site, so the CSP stays `font-src 'self'`. Latin letters and digits keep the main font. English-only visitors never download it.
 - **Generic photos (placeholders):** [`public/img/`](public/img) holds 11 studio photos made with AI (Figma image generation): two phones for the hero, and one per kind of item (phone, tablet, watch, earbuds, charger, cable, case, prepaid card, storage, accessories). They are **not photos of the shop's stock**: they only illustrate a *kind* of item on the home page (hero, category tiles, category panels) and have empty alt text. Product cards and product pages never use them, so a visitor is never shown a picture of the wrong product. WebP, 4–18 KB each, served from the site itself (CSP unchanged). If one fails to load, the drawing takes its place. Swap them for real shop photos with the same file names.
 - **Real photos:** publish a `home` block `hero.image` (type `image`, with an optional `hero.image.alt` text block) and the hero shows that photo in place of the generic phone photo. Product photos will show once the API adds an image field (planned).
 - **Product drawings:** [`public/js/art.js`](public/js/art.js) draws a realistic SVG for each kind of product (phone front and back, tablet, watch, earbuds, charger, cable, case, prepaid card, storage, box). Colours are picked from the product id. They stand in until the API has product photos.
@@ -243,6 +244,7 @@ landing/
     js/config.js     <- API base URL
     js/fx.js         <- light motion (fade-in, fly to cart, carousel)
     js/art.js        <- SVG product drawings until the API has photos
+    fonts/           <- Readex Pro Arabic (woff2) and its licence
     img/*.webp       <- generic AI-made photos for the home page (placeholders)
   dev/               <- mock API (mock-api.js), dev server, preview builder (not deployed)
   preview/           <- wallycell-preview.html, the one-file preview (not deployed)
