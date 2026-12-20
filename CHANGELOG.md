@@ -1,5 +1,10 @@
 # Changelog
 
+## Landing page v0.3.4 (landing-v1) — detachable header
+
+- When the page is scrolled, the header detaches into a floating rounded glass bar with a gap around it, and attaches again at the top. The page does not jump; the phone menu still works.
+- Tests: 82 browser checks pass.
+
 ## Landing page v0.3.3 (landing-v1) — modern Arabic font
 
 - Arabic text now uses Readex Pro (open licence, 23 KB, served from the site; the CSP is unchanged). Before, it fell back to whatever font the device had.

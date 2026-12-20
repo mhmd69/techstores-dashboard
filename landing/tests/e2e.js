@@ -285,9 +285,19 @@ try {
   await page.goto(BASE + '/');
   await page.waitForSelector('.featured .card');
   check(await page.locator('.hero-photo').getAttribute('alt') === 'Shop front' && await page.locator('.hero-phones').count() === 0, 'a published hero.image photo replaces the phone drawings');
+  const attached = await page.evaluate(() => [document.getElementById('top').classList.contains('floating'), document.querySelector('.topbar').getBoundingClientRect().top, document.getElementById('top').offsetHeight]);
+  check(!attached[0] && attached[1] === 0, 'at the top of the page the header is attached, shop-facts bar showing', attached);
   await page.evaluate(() => window.scrollTo(0, 2000));
-  await page.waitForTimeout(300);
-  check(await page.evaluate(() => document.querySelector('.topbar').getBoundingClientRect().top === 0), 'top bar and header stay on screen while scrolling');
+  await page.waitForTimeout(600);
+  const floated = await page.evaluate(() => {
+    const top = document.getElementById('top'); const row = top.querySelector('.top-row').getBoundingClientRect();
+    return [top.classList.contains('floating'), Math.round(row.top), Math.round(row.left), top.offsetHeight, getComputedStyle(top.querySelector('.top-row')).borderRadius, document.elementFromPoint(row.left + 40, row.top + row.height / 2).closest('.top-row') !== null];
+  });
+  check(floated[0] && floated[1] > 4 && floated[2] > 4 && floated[4] !== '0px' && floated[5], 'scrolled: the header detaches into a floating rounded bar with a gap around it', floated);
+  check(floated[3] === attached[2], 'detaching does not change the header box height, so the page does not jump', [attached[2], floated[3]]);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  check(await page.evaluate(() => !document.getElementById('top').classList.contains('floating')), 'back at the top the header attaches again');
   await page.click('.theme-btn');
   const theme = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('wallycell.theme')]);
   check(theme[0] === theme[1] && (theme[0] === 'dark' || theme[0] === 'light'), 'theme button switches and remembers the theme', theme);

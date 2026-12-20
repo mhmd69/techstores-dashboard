@@ -1282,6 +1282,7 @@ async function boot() {
   const bar = h('div', { class: 'progress', 'aria-hidden': 'true' });
   document.body.append(bar);
   FX.scrollProgress(bar);
+  FX.floatingHeader(document.getElementById('top'));
   renderFooter();
   await route({ focus: false });
 }

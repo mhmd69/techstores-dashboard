@@ -89,3 +89,20 @@ export function scrollProgress(bar) {
   draw();
   return draw;
 }
+
+// The header lifts off into a floating rounded bar once the page is scrolled.
+// Its box keeps the height it had when attached, so nothing below it moves.
+export function floatingHeader(top, at = 24) {
+  let raf = 0;
+  const measure = () => { if (!top.classList.contains('floating')) top.style.setProperty('--top-h', top.offsetHeight + 'px'); };
+  const check = () => {
+    raf = 0;
+    measure();
+    const float = window.scrollY > at;
+    top.classList.toggle('floating', float);
+  };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
+  window.addEventListener('resize', () => { top.classList.remove('floating'); check(); });
+  check();
+  return check;
+}

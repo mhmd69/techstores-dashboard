@@ -147,7 +147,22 @@ bdi { unicode-bidi: isolate; }
 .top { position: sticky; top: 0; z-index: 40; background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-block-end: 1px solid var(--line); }
 .progress { position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 45; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform-origin: left center; transform: scaleX(0); pointer-events: none; }
 [dir="rtl"] .progress { transform-origin: right center; }
-.top-row { display: flex; align-items: center; gap: 14px; min-height: 70px; }
+.top-row { position: relative; display: flex; align-items: center; gap: 14px; min-height: 70px; transition: margin .35s var(--ease), padding .35s var(--ease), min-height .35s var(--ease), border-radius .35s var(--ease), box-shadow .35s, background-color .35s; border: 1px solid transparent; }
+.top { transition: background-color .3s, border-color .3s; }
+/* Detached: once scrolled, the bar floats as a rounded glass pill with a gap around it.
+   The box keeps its attached height (--top-h), so the page under it does not jump. */
+.top.floating { height: var(--top-h, auto); background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
+.top.floating .topbar { display: none; }
+.top.floating .top-row {
+  pointer-events: auto; margin-block-start: 12px; min-height: 62px; padding-inline: 16px 10px; border-radius: 22px;
+  width: min(1240px, 100% - 24px);
+  background: var(--glass-strong); border-color: var(--glass-line); box-shadow: var(--glass-hi), 0 18px 40px -18px rgba(15, 20, 40, .35);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  animation: detach .4s var(--ease);
+}
+[data-theme="dark"] .top.floating .top-row { box-shadow: var(--glass-hi), 0 18px 40px -16px rgba(0, 0, 0, .7); }
+@keyframes detach { from { transform: translateY(-14px); opacity: .6; } }
+@media (max-width: 560px) { .top.floating .top-row { margin-block-start: 8px; width: calc(100% - 16px); padding-inline: 12px 8px; border-radius: 18px; } }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 1.18rem; min-width: 0; letter-spacing: -.01em; }
 .brand:hover { color: var(--text); }
 .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
@@ -595,3 +610,7 @@ html[lang="ar"] .store-list .k { letter-spacing: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* With the header floating, sticky bars tuck in right under the pill. */
+body:has(.top.floating) .toolbar { top: 84px; border-radius: 20px; }
+body:has(.top.floating) .summary { top: 100px; }
