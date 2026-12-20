@@ -291,6 +291,38 @@ try {
   check(theme[0] === theme[1] && (theme[0] === 'dark' || theme[0] === 'light'), 'theme button switches and remembers the theme', theme);
   await page.context().close();
 
+  // ---------------- Generic photos ----------------
+  console.log('Generic photos');
+  page = await newPage();
+  await page.goto(BASE + '/');
+  await page.waitForSelector('.cat .cat-art img');
+  const shotInfo = await page.evaluate(() => {
+    const hero = document.querySelector('.hero-stock');
+    const cats = [...document.querySelectorAll('.cat-art')];
+    return {
+      hero: hero ? [hero.getAttribute('src'), hero.getAttribute('alt')] : null,
+      catsWithPhoto: cats.filter((c) => c.querySelector('img.kind-photo')).length,
+      cats: cats.length,
+      colls: document.querySelectorAll('.coll-art img.kind-photo').length,
+      cardPhotos: document.querySelectorAll('.card img').length,
+      cardDrawings: document.querySelectorAll('.card .drawing').length,
+    };
+  });
+  check(shotInfo.hero && shotInfo.hero[0] === '/img/hero-phones.webp' && shotInfo.hero[1] === '', 'hero shows the generic phone photo by default, as decoration', shotInfo.hero);
+  check(shotInfo.cats > 1 && shotInfo.catsWithPhoto === shotInfo.cats && shotInfo.colls >= 2, 'category tiles and collections show photos', shotInfo);
+  check(shotInfo.cardPhotos === 0 && shotInfo.cardDrawings > 0, 'product cards keep drawings, never a generic photo', shotInfo);
+  const loaded = await page.evaluate(() => fetch('/img/earbuds.webp').then((r) => [r.status, r.headers.get('content-type')]));
+  check(loaded[0] === 200 && loaded[1] === 'image/webp', 'photos are served from this site', loaded);
+  await page.context().close();
+
+  page = await newPage();
+  await page.route('**/img/*.webp', (r) => r.abort('failed'));
+  await page.goto(BASE + '/');
+  await page.waitForSelector('.cat .cat-art');
+  await page.waitForFunction(() => !document.querySelector('img.kind-photo, img.hero-stock'));
+  check(await page.locator('.hero-phones').count() === 1 && await page.locator('.cat-art .drawing').count() > 1, 'if photos fail to load, the drawings take their place');
+  await page.context().close();
+
   // ---------------- API down ----------------
   console.log('API unreachable');
   page = await newPage();

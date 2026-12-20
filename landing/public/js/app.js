@@ -148,6 +148,21 @@ function hue(id) {
 function productArt(p, big) {
   return h('div', { class: 'art' + (big ? ' big' : ''), role: 'img', 'aria-label': L('product.noImage') }, productDrawing(kindFor(p.category), hue(p.id)));
 }
+// Generic studio photos, one per kind of item (AI-made placeholders, see README "Design").
+// They show a kind of item on the home page only, never a specific product, so cards keep drawings.
+const PHOTO_KINDS = new Set(['phone', 'tablet', 'watch', 'earbuds', 'cable', 'charger', 'case', 'card', 'storage', 'box']);
+const localImg = (file) => {
+  const key = '/img/' + file;
+  if (PREVIEW && PREVIEW.assets && PREVIEW.assets[key]) return PREVIEW.assets[key];
+  return location.protocol === 'file:' ? 'img/' + file : key;
+};
+// If a photo fails to load, the drawing takes its place, so a tile is never empty.
+function kindPhoto(kind, tone, cls) {
+  if (!PHOTO_KINDS.has(kind)) return productDrawing(kind, tone);
+  const img = h('img', { class: 'kind-photo' + (cls ? ' ' + cls : ''), src: localImg(kind + '.webp'), alt: '', loading: 'lazy', decoding: 'async', width: 560, height: 560 });
+  img.addEventListener('error', () => img.replaceWith(productDrawing(kind, tone)), { once: true });
+  return img;
+}
 const plainArt = (p, cls) => h('div', { class: 'art' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, productDrawing(kindFor(p.category), hue(p.id)));
 const cssVar = (el, name, value) => { el.style.setProperty(name, String(value)); return el; };
 
@@ -604,7 +619,12 @@ async function renderHome(main, r, alive) {
   const spot = h('div', { class: 'spot glass', role: 'group', 'aria-label': L('home.spotlight'), hidden: true });
   const photo = heroPhoto && heroPhoto.type === 'image' ? renderBlock('home', 'hero.image') : null;
   if (photo) photo.className = 'hero-photo';
-  const phones = photo || h('div', { class: 'hero-phones' }, heroPhones(1));
+  let phones = photo;
+  if (!phones) {
+    // Default: the generic studio photo; the drawn phones stay as the fallback.
+    phones = h('img', { class: 'hero-photo hero-stock', src: localImg('hero-phones.webp'), alt: '', width: 720, height: 900, decoding: 'async', fetchpriority: 'high' });
+    phones.addEventListener('error', () => phones.replaceWith(h('div', { class: 'hero-phones' }, heroPhones(1))), { once: true });
+  }
   const catCta = h('a', { class: 'btn glass-btn', href: '/products', hidden: true });
   const heroEl = h('section', { class: 'wrap hero-wrap' }, h('div', { class: 'hero' },
     h('div', { class: 'hero-text' },
@@ -671,7 +691,7 @@ async function renderHome(main, r, alive) {
   const countText = (c) => (complete ? L('home.catCount', { n: groups.get(c).length }) : null);
   if (order.length > 1) {
     cats.replaceChildren(...order.map((c) => h('li', null, h('a', { class: 'cat glass-panel', href: catHref(c) },
-      h('span', { class: 'cat-art' }, productDrawing(kindFor(c), hue(groups.get(c)[0].id))),
+      h('span', { class: 'cat-art' }, kindPhoto(kindFor(c), hue(groups.get(c)[0].id))),
       h('span', { class: 'cat-name' }, categoryLabel(S.lang, c), icon('next', 'ico chev'))))));
     catsSec.hidden = false;
   }
@@ -688,7 +708,7 @@ async function renderHome(main, r, alive) {
         h('h3', null, categoryLabel(S.lang, c)),
         countText(c) ? h('p', null, countText(c)) : null,
         h('span', { class: 'coll-btn' }, L('home.shopCat', { name: categoryLabel(S.lang, c) }), icon('arrow', 'ico flip'))),
-      h('span', { class: 'coll-art' }, productDrawing(kindFor(c), hue(groups.get(c)[0].id))))));
+      h('span', { class: 'coll-art' }, kindPhoto(kindFor(c), hue(groups.get(c)[0].id))))));
     collSec.hidden = false;
   }
   FX.reveal(main);

@@ -27,6 +27,10 @@ function wrap(name, code) {
   return `__mods['${name}'] = (() => {\n${code}\nreturn { ${exported.join(', ')} };\n})();\n`;
 }
 
+// The generic photos, inlined so the preview needs no network.
+const IMG_DIR = path.join(ROOT, 'public/img');
+const photoAssets = Object.fromEntries(fs.readdirSync(IMG_DIR).filter((f) => f.endsWith('.webp')).sort()
+  .map((f) => ['/img/' + f, 'data:image/webp;base64,' + fs.readFileSync(path.join(IMG_DIR, f)).toString('base64')]));
 const svgData = (svg) => 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
 const { LOGO_SVG } = await import('./mock-data.js');
 
@@ -34,7 +38,7 @@ const shim = `
 // Preview only: answer the API from the built-in mock instead of the network.
 const { createMockApi } = __mods['mock-api'];
 const BASE = 'https://api.preview.invalid';
-globalThis.WALLYCELL_PREVIEW = { apiBase: BASE, assets: { '/uploads/logo.svg': ${JSON.stringify(svgData(LOGO_SVG))} } };
+globalThis.WALLYCELL_PREVIEW = { apiBase: BASE, assets: { '/uploads/logo.svg': ${JSON.stringify(svgData(LOGO_SVG))}, ...${JSON.stringify(photoAssets)} } };
 const mock = createMockApi({});
 const realFetch = globalThis.fetch.bind(globalThis);
 globalThis.fetch = async (input, init = {}) => {

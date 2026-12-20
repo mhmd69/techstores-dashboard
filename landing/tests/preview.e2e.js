@@ -28,6 +28,9 @@ try {
   await page.waitForSelector('.grid .card');
   check((await page.textContent('h1')).includes('Phones, repairs'), 'opens from disk and shows sample content');
   check(await page.locator('.brand-logo').count() === 1, 'logo shown');
+  await page.waitForSelector('.cat-art img.kind-photo');
+  const inlined = await page.evaluate(() => [...document.querySelectorAll('img.hero-stock, img.kind-photo')].every((i) => i.src.startsWith('data:image/webp') && i.complete && i.naturalWidth > 0));
+  check(inlined, 'photos are built in and load with no network');
   if (OUT) await page.screenshot({ path: path.join(OUT, 'p1-home.png'), fullPage: true });
   await page.click('.nav-link:has-text("Products")');
   await page.waitForFunction(() => location.hash === '#/products');

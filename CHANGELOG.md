@@ -1,5 +1,12 @@
 # Changelog
 
+## Landing page v0.3.2 (landing-v1) — realistic photos
+
+- Realistic studio photos (AI-made, generic placeholders) in the hero, category tiles and category panels, in place of the drawings there. Light mode blends them into the page; dark mode shows them on rounded light tiles.
+- Product cards and product pages keep the drawings: the generic photos must never stand for a specific product.
+- If a photo fails to load, the drawing takes its place. The one-file preview has the photos built in.
+- Tests: 16 unit, 78 browser checks, 14 preview checks pass.
+
 ## Landing page v0.3.1 (landing-v1)
 
 - The shop-facts bar now stays at the top with the header while scrolling.
