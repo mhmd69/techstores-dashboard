@@ -1,5 +1,70 @@
 # Changelog
 
+## Landing page v0.4 (landing-v1) — product photos from the API
+
+- Every product shows its main photo (`images[0]`, API address in front, alt text = product name) on cards, in the mini cart, in the cart and in the hero card.
+- Product page: main photo plus thumbnails when a product has more than one photo.
+- Empty `images` list, or a photo that fails to load: the product's drawing shows as the placeholder ("No photo yet").
+- Mock API returns `images` (sample photos for some products, none for others). "Add to cart" no longer wraps onto two lines.
+- Tests: 18 unit, 91 browser checks, 14 preview checks pass.
+
+## Landing page v0.3.5 (landing-v1) — Alexandria Arabic font
+
+- Arabic text now uses Alexandria (open licence, 31 KB, served from the site) in place of Readex Pro, as asked.
+- Tests: 16 unit, 82 browser checks, 14 preview checks pass.
+
+## Landing page v0.3.4 (landing-v1) — detachable header
+
+- When the page is scrolled, the header detaches into a floating rounded glass bar with a gap around it, and attaches again at the top. The page does not jump; the phone menu still works.
+- Tests: 82 browser checks pass.
+
+## Landing page v0.3.3 (landing-v1) — modern Arabic font
+
+- Arabic text now uses Readex Pro (open licence, 23 KB, served from the site; the CSP is unchanged). Before, it fell back to whatever font the device had.
+- The one-file preview has the font built in. Tests: 79 browser checks pass.
+
+## Landing page v0.3.2 (landing-v1) — realistic photos
+
+- Realistic studio photos (AI-made, generic placeholders) in the hero, category tiles and category panels, in place of the drawings there. Light mode blends them into the page; dark mode shows them on rounded light tiles.
+- Product cards and product pages keep the drawings: the generic photos must never stand for a specific product.
+- If a photo fails to load, the drawing takes its place. The one-file preview has the photos built in.
+- Tests: 16 unit, 78 browser checks, 14 preview checks pass.
+
+## Landing page v0.3.1 (landing-v1)
+
+- The shop-facts bar now stays at the top with the header while scrolling.
+- A `hero.image` photo published in the home content replaces the phone drawings in the hero.
+- Browser checks for both, and for the theme switch (73 checks pass).
+
+## Landing page v0.3 (landing-v1) — glass design, light and dark modes
+
+- Removed all 3D (tilting phone, floating icons, drag to turn, tilting cards), as asked.
+- New clean layout like big electronics shops: shop-facts bar, header search, hero with realistic phone drawings and a glass "in the shop" card, category tiles, category panels, "In the shop" grid, WhatsApp banner, shop-facts row.
+- Light and dark modes with a header switch; follows the system until the visitor chooses.
+- Frosted glass look on panels, cards, header and drawer.
+- New `landing/public/js/art.js`: realistic SVG drawings per product kind, used until the API has photos.
+- Tests: 16 unit, 70 browser checks, 13 preview checks pass.
+
+## Landing page v0.2 (landing-v1) — sales-first redesign
+
+- Dark design focused on selling. Home: 3D phone hero that turns with the pointer and shows products in stock on its screen, with a spotlight card to add them to the cart; moving strip of shop facts; category tiles; "In the shop" grid; category shelves; WhatsApp call to action.
+- Product cards tilt in 3D. Add to cart flies the picture into the cart and opens a mini cart drawer.
+- Product page: 3D stage you can drag to turn, buy box with quantity stepper, "Buy now", sticky buy bar on phones, "More in this category" shelf.
+- Product list: sticky search and category bar, loading placeholders, cards animate in.
+- New `landing/public/js/fx.js` for all effects. No new libraries, CSP unchanged. All motion is off under reduced motion.
+- Fixed: content-block padding no longer leaks onto full-width buttons.
+- Still no invented prices, stock or offers: everything shown comes from the API. Tests: 16 unit, 70 browser checks, 13 preview checks pass.
+
+## Landing page v0.1 (landing-v1) — Wallycell storefront
+
+- New `landing/`: static site for Cloudflare Pages that calls only `/api/public/*` from the browser. Pages: home, product list with search and categories, product detail, cart, order form, order confirmation, and one page for each published content page.
+- English and Arabic with right-to-left layout. Content and product names come from the API in the chosen language. A missing Arabic block shows the English one.
+- Money in integer minor units, USD and LBP, currency shown next to every amount. A cart holds one currency only.
+- Orders send an `Idempotency-Key` (UUID v4) that is reused on retry, double click and reload, and renewed when the order changes. Includes the hidden `website` field and messages for 409, 422 and 429 (with a `Retry-After` countdown).
+- Simulated: `landing/dev/mock-server.js` mocks the API from the contract for local testing; the real API is not live yet.
+- One-file preview: `landing/preview/wallycell-preview.html` opens by double-click, with the mock API and sample data built in and no network use (`npm run preview` rebuilds it).
+- Tests: 16 unit tests, a 70-check browser test and a 13-check preview test (`landing/tests`). The dashboard prototype, `server/` and `assets/` are unchanged.
+
 ## v6.8.1 (0.6.9) — Full QA with the Playwright MCP server
 
 - QA of the whole dashboard through the Playwright MCP server: 132 page loads (4 screen sizes / languages), 731 button clicks with empty-form submits, and 13 end-to-end shop flows. Report: `docs/QA-REPORT.md`. Scripts: `tests/mcp/`.

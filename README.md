@@ -63,6 +63,10 @@ A single-branch technology retail and financial-services management system. This
     ├── 03-pos-payment-sequence.puml
     └── 04-website-order-sequence.puml
 ```
+## Landing page
+
+`landing/` holds the Wallycell storefront: a static site for Cloudflare Pages that reads the public API (`/api/public/*`) and places orders. How to run, test and deploy it: [landing/README.md](landing/README.md).
+
 ## Run the prototype
 
 Open `index.html` directly in a modern browser, or serve the folder locally:
