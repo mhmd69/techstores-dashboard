@@ -23,7 +23,8 @@ const b64urlEncode = (s) => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').repl
 const b64urlDecode = (s) => { if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new Error('bad'); return atob(s.replace(/-/g, '+').replace(/_/g, '/')); };
 const uuid = () => globalThis.crypto.randomUUID();
 
-export function createMockApi({ empty = false, pageCap = 50 } = {}) {
+// `uploads`: optional map of /uploads/... path -> { type, body } for sample photos (the dev server passes it).
+export function createMockApi({ empty = false, pageCap = 50, uploads = {} } = {}) {
   const stock = new Map(PRODUCTS.map((p) => [p.id, p.stock]));
   const idem = new Map(); // key -> { fp, status, body }
   const failedOnce = new Set();
@@ -31,7 +32,7 @@ export function createMockApi({ empty = false, pageCap = 50 } = {}) {
   const hits = new Map(); // ip|bucket -> [timestamps]
   const calls = []; // request log for tests
 
-  const publicProduct = (p) => ({ id: p.id, name: p.name, nameAr: p.nameAr, category: p.category, price: p.price, inStock: (stock.get(p.id) || 0) > 0 });
+  const publicProduct = (p) => ({ id: p.id, name: p.name, nameAr: p.nameAr, category: p.category, price: p.price, inStock: (stock.get(p.id) || 0) > 0, images: p.images || [] });
   const listed = () => PRODUCTS.filter((p) => p.active !== false && p.price);
 
   function limit(ip, bucket, max, windowMs) {
@@ -198,6 +199,7 @@ export function createMockApi({ empty = false, pageCap = 50 } = {}) {
     if (!p.startsWith('/api/') && !p.startsWith('/uploads/')) return false;
     calls.push({ method: req.method, path: p + url.search, headers: { ...req.headers }, at: Date.now() });
     if (p === '/uploads/logo.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); res.end(LOGO_SVG); return true; }
+    if (uploads[p]) { res.writeHead(200, { 'Content-Type': uploads[p].type, 'Cache-Control': 'public, max-age=60' }); res.end(uploads[p].body); return true; }
     if (p.startsWith('/uploads/')) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found'); return true; }
     await route();
     return true;

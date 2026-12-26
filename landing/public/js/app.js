@@ -144,9 +144,28 @@ function hue(id) {
   for (const ch of String(id)) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
   return x % 6;
 }
-// Product images are planned in the API but not there yet: a plain drawing stands in.
+// Product photos: `images` lists up to 6 paths on the API host, main photo first; [] means no photo.
+// Paths get the API base in front (asset). No photo, or one that fails to load: the product's
+// drawing is the placeholder, so a product is never shown with a broken or borrowed picture.
+const imageUrls = (p) => (Array.isArray(p.images) ? p.images : []).filter((x) => typeof x === 'string').slice(0, 6).map(asset).filter(Boolean);
+const drawingFor = (p) => productDrawing(kindFor(p.category), hue(p.id));
+// Fills `box` with the photo at `src` (or the drawing). When there is no photo, `box` is labelled "no photo".
+function fillArt(box, p, src, alt) {
+  const noPhoto = () => {
+    box.classList.remove('has-photo');
+    box.replaceChildren(drawingFor(p));
+    if (alt !== '') { box.setAttribute('role', 'img'); box.setAttribute('aria-label', L('product.noImage')); }
+  };
+  if (!src) { noPhoto(); return box; }
+  const img = h('img', { class: 'pimg', src, alt, loading: 'lazy', decoding: 'async' });
+  img.addEventListener('error', noPhoto, { once: true });
+  box.classList.add('has-photo');
+  box.removeAttribute('role'); box.removeAttribute('aria-label');
+  box.replaceChildren(img);
+  return box;
+}
 function productArt(p, big) {
-  return h('div', { class: 'art' + (big ? ' big' : ''), role: 'img', 'aria-label': L('product.noImage') }, productDrawing(kindFor(p.category), hue(p.id)));
+  return fillArt(h('div', { class: 'art' + (big ? ' big' : '') }), p, imageUrls(p)[0], productName(p));
 }
 // Generic studio photos, one per kind of item (AI-made placeholders, see README "Design").
 // They show a kind of item on the home page only, never a specific product, so cards keep drawings.
@@ -163,7 +182,7 @@ function kindPhoto(kind, tone, cls) {
   img.addEventListener('error', () => img.replaceWith(productDrawing(kind, tone)), { once: true });
   return img;
 }
-const plainArt = (p, cls) => h('div', { class: 'art' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, productDrawing(kindFor(p.category), hue(p.id)));
+const plainArt = (p, cls) => fillArt(h('div', { class: 'art' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }), p, imageUrls(p)[0], '');
 const cssVar = (el, name, value) => { el.style.setProperty(name, String(value)); return el; };
 
 let toastTimer = 0;
@@ -854,9 +873,20 @@ async function renderProduct(main, r, alive) {
   const why = Cart.addBlocker(S.cart, p, 1);
   const blocked = !p.inStock || why === 'currency_mismatch';
 
-  // Large drawing on a glass panel (product photos are planned in the API).
-  const front = plainArt(p, 'big');
-  const pstage = h('div', { class: 'pstage glass-panel', role: 'img', 'aria-label': L('product.noImage') }, front);
+  // Main photo on a glass panel, with thumbnails when there are more photos. No photo: the drawing.
+  const photos = imageUrls(p);
+  const front = fillArt(h('div', { class: 'art big' }), p, photos[0], productName(p));
+  let thumbs = null;
+  if (photos.length > 1) {
+    const pick = (i) => {
+      fillArt(front, p, photos[i], productName(p));
+      thumbs.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+    };
+    thumbs = h('div', { class: 'thumbs', role: 'group', 'aria-label': L('product.photos') }, photos.map((src, i) =>
+      h('button', { type: 'button', class: 'thumb', 'aria-pressed': String(i === 0), 'aria-label': L('product.photoN', { n: i + 1, total: photos.length }), on: { click: () => pick(i) } },
+        h('img', { src, alt: '', loading: 'lazy', decoding: 'async', on: { error: (e) => e.currentTarget.closest('.thumb').remove() } }))));
+  }
+  const pstage = h('div', { class: 'pstage glass-panel' }, front, thumbs);
 
   const doAdd = () => {
     const e = addToCart(p, readQty(), { from: front });

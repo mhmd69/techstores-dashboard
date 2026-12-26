@@ -1,5 +1,13 @@
 # Changelog
 
+## Landing page v0.4 (landing-v1) — product photos from the API
+
+- Every product shows its main photo (`images[0]`, API address in front, alt text = product name) on cards, in the mini cart, in the cart and in the hero card.
+- Product page: main photo plus thumbnails when a product has more than one photo.
+- Empty `images` list, or a photo that fails to load: the product's drawing shows as the placeholder ("No photo yet").
+- Mock API returns `images` (sample photos for some products, none for others). "Add to cart" no longer wraps onto two lines.
+- Tests: 18 unit, 91 browser checks, 14 preview checks pass.
+
 ## Landing page v0.3.5 (landing-v1) — Alexandria Arabic font
 
 - Arabic text now uses Alexandria (open licence, 31 KB, served from the site) in place of Readex Pro, as asked.

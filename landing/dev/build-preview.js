@@ -31,6 +31,8 @@ function wrap(name, code) {
 const IMG_DIR = path.join(ROOT, 'public/img');
 const photoAssets = Object.fromEntries(fs.readdirSync(IMG_DIR).filter((f) => f.endsWith('.webp')).sort()
   .map((f) => ['/img/' + f, 'data:image/webp;base64,' + fs.readFileSync(path.join(IMG_DIR, f)).toString('base64')]));
+// The sample product photos (/uploads/sample-<kind>.webp in the mock data) are the same files: aliases, filled in at load.
+const photoAliases = Object.fromEntries(Object.keys(photoAssets).map((f) => ['/uploads/sample-' + (f === '/img/hero-phones.webp' ? 'phones' : f.slice(5, -5)) + '.webp', f]));
 const svgData = (svg) => 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
 const { LOGO_SVG } = await import('./mock-data.js');
 
@@ -39,6 +41,7 @@ const shim = `
 const { createMockApi } = __mods['mock-api'];
 const BASE = 'https://api.preview.invalid';
 globalThis.WALLYCELL_PREVIEW = { apiBase: BASE, assets: { '/uploads/logo.svg': ${JSON.stringify(svgData(LOGO_SVG))}, ...${JSON.stringify(photoAssets)} } };
+for (const [alias, file] of Object.entries(${JSON.stringify(photoAliases)})) globalThis.WALLYCELL_PREVIEW.assets[alias] = globalThis.WALLYCELL_PREVIEW.assets[file];
 const mock = createMockApi({});
 const realFetch = globalThis.fetch.bind(globalThis);
 globalThis.fetch = async (input, init = {}) => {

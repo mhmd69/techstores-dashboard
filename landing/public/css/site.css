@@ -387,6 +387,16 @@ html[lang="ar"] .card-cat { letter-spacing: 0; }
 .art .drawing { width: 78%; height: 78%; transition: transform .4s var(--ease); }
 .card:hover .art .drawing { transform: scale(1.05); }
 .art.big { aspect-ratio: 1; border-radius: 24px; }
+/* Product photos from the API: the whole product shows (contain) on a white tile in both themes. */
+.art.has-photo { background: #fff; }
+.pimg { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .4s var(--ease); }
+.card:hover .art .pimg { transform: scale(1.04); }
+.card.is-out .art .pimg { filter: grayscale(.85); opacity: .7; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.thumb { width: 64px; height: 64px; padding: 0; border-radius: 14px; overflow: hidden; background: #fff; border: 2px solid var(--line-2); cursor: pointer; }
+.thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumb[aria-pressed="true"] { border-color: var(--accent); }
+.thumb:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .art.big .drawing { width: 74%; height: 74%; }
 
 .grid .card.enter { animation: enter .55s var(--ease) both; animation-delay: var(--d, 0s); }
@@ -456,7 +466,7 @@ section.block { padding-block: 40px 8px; }
 .detail { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: start; }
 .detail h1 { overflow-wrap: anywhere; font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
 .pstage { border-radius: 30px; padding: 14px; }
-.pstage .art.big { background: var(--art-bg); }
+.pstage .art.big:not(.has-photo) { background: var(--art-bg); }
 .alt-name { color: var(--muted); margin-block: -.2em .8em; }
 .buybox { padding: 22px; border-radius: 24px; margin-block: 16px 14px; }
 .detail-price { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 0 0 6px; }
@@ -614,3 +624,7 @@ html[lang="ar"] .store-list .k { letter-spacing: 0; }
 /* With the header floating, sticky bars tuck in right under the pill. */
 body:has(.top.floating) .toolbar { top: 84px; border-radius: 20px; }
 body:has(.top.floating) .summary { top: 100px; }
+
+/* Keep button labels on one line ("Add to cart" / "أضف إلى السلة"). */
+.add-row .btn, .card .btn { white-space: nowrap; }
+@media (max-width: 560px) { .card .btn { font-size: .82rem; padding-inline: 8px; gap: 6px; } .card .btn .ico { width: 15px; height: 15px; } }

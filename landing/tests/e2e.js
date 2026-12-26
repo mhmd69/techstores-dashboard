@@ -316,13 +316,12 @@ try {
       catsWithPhoto: cats.filter((c) => c.querySelector('img.kind-photo')).length,
       cats: cats.length,
       colls: document.querySelectorAll('.coll-art img.kind-photo').length,
-      cardPhotos: document.querySelectorAll('.card img').length,
-      cardDrawings: document.querySelectorAll('.card .drawing').length,
+      cardGeneric: document.querySelectorAll('.card img.kind-photo, .card img[src*="/img/"]').length,
     };
   });
   check(shotInfo.hero && shotInfo.hero[0] === '/img/hero-phones.webp' && shotInfo.hero[1] === '', 'hero shows the generic phone photo by default, as decoration', shotInfo.hero);
   check(shotInfo.cats > 1 && shotInfo.catsWithPhoto === shotInfo.cats && shotInfo.colls >= 2, 'category tiles and collections show photos', shotInfo);
-  check(shotInfo.cardPhotos === 0 && shotInfo.cardDrawings > 0, 'product cards keep drawings, never a generic photo', shotInfo);
+  check(shotInfo.cardGeneric === 0, 'product cards never use a generic home-page photo', shotInfo);
   const loaded = await page.evaluate(() => fetch('/img/earbuds.webp').then((r) => [r.status, r.headers.get('content-type')]));
   check(loaded[0] === 200 && loaded[1] === 'image/webp', 'photos are served from this site', loaded);
   await page.context().close();
@@ -333,6 +332,58 @@ try {
   await page.waitForSelector('.cat .cat-art');
   await page.waitForFunction(() => !document.querySelector('img.kind-photo, img.hero-stock'));
   check(await page.locator('.hero-phones').count() === 1 && await page.locator('.cat-art .drawing').count() > 1, 'if photos fail to load, the drawings take their place');
+  await page.context().close();
+
+  // ---------------- Product photos from the API ----------------
+  console.log('Product photos');
+  page = await newPage();
+  await page.goto(BASE + '/products');
+  await page.waitForSelector('.grid .card .art img.pimg');
+  const ph = await page.evaluate(async () => {
+    const cards = [...document.querySelectorAll('.grid .card')];
+    return cards.map((c) => {
+      const img = c.querySelector('.art img.pimg');
+      const href = c.querySelector('a[href*="/products/"]').getAttribute('href');
+      return { id: decodeURIComponent(href.split('/products/')[1]), src: img ? img.getAttribute('src') : null, alt: img ? img.getAttribute('alt') : null,
+        drawing: !!c.querySelector('.art .drawing'), label: c.querySelector('.art').getAttribute('aria-label') };
+    });
+  });
+  const api = await page.evaluate(() => fetch(document.querySelector('.grid .card .art img.pimg').getAttribute('src')).then((r) => r.status).catch(() => 0));
+  const byId = {};
+  for (const c of ph) byId[c.id] = await (await fetch(BASE + '/api/public/products/' + encodeURIComponent(c.id))).json();
+  const shown = ph.filter((c) => byId[c.id].images.length);
+  const none = ph.filter((c) => !byId[c.id].images.length);
+  check(shown.length > 0 && shown.every((c) => c.src === BASE + byId[c.id].images[0]), 'each product with photos shows its main photo, the API address put in front', shown.map((c) => [c.src, byId[c.id].images[0]]).slice(0, 2));
+  check(shown.every((c) => c.alt === byId[c.id].name && !c.drawing && !c.label), 'photos have the product name as alt text', shown.slice(0, 2));
+  check(none.length > 0 && none.every((c) => !c.src && c.drawing && c.label === 'No photo yet'), 'products with an empty images list show the placeholder drawing, labelled "No photo yet"', none.length);
+  check(api === 200, 'the photo loads from the API host', api);
+  await page.context().close();
+
+  page = await newPage();
+  await page.route('**/uploads/sample-*', (r) => r.abort('failed'));
+  await page.goto(BASE + '/products');
+  await page.waitForSelector('.grid .card');
+  await page.waitForFunction(() => !document.querySelector('.grid .card img.pimg'));
+  check(await page.locator('.grid .card .art .drawing').count() === await page.locator('.grid .card').count(), 'a photo that fails to load falls back to the placeholder');
+  await page.context().close();
+
+  page = await newPage();
+  await page.goto(BASE + '/products/0f8fad5b-d9cb-469f-a165-70867728950e');
+  await page.waitForSelector('.pstage img.pimg');
+  const mainSrc = () => page.locator('.pstage .art img.pimg').getAttribute('src');
+  const first = await mainSrc();
+  check(await page.locator('.thumbs .thumb').count() === 2 && first.endsWith('/uploads/sample-phone.webp'), 'product page shows the main photo and a thumbnail for each photo', first);
+  await page.click('.thumbs .thumb:nth-child(2)');
+  check((await mainSrc()).endsWith('/uploads/sample-phones.webp') && await page.locator('.thumbs .thumb:nth-child(2)').getAttribute('aria-pressed') === 'true', 'choosing a thumbnail shows that photo');
+  await page.click('.buybox .btn.primary');
+  await page.goto(BASE + '/cart');
+  await page.waitForSelector('.lines .line');
+  check((await page.locator('.lines .line .art img.pimg').getAttribute('src')).endsWith('/uploads/sample-phone.webp'), 'the cart line shows the main photo too');
+  await page.context().close();
+  page = await newPage();
+  await page.goto(BASE + '/products/1a2b3c4d-0004-4a8e-9f7a-3c1d2e4b5a64');
+  await page.waitForSelector('.pstage img.pimg');
+  check(await page.locator('.thumbs').count() === 0, 'one photo: no thumbnails');
   await page.context().close();
 
   // ---------------- API down ----------------

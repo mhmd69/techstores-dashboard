@@ -12,8 +12,11 @@ export function emptyCart() {
   return { currency: null, lines: [] };
 }
 
+// Only the main photo path is kept, for the cart lines. Nothing here is trusted: it is re-read from the API.
+const mainPhoto = (list) => (Array.isArray(list) && typeof list[0] === 'string' && list[0].length <= 500 ? [list[0]] : []);
+
 function snapshot(p) {
-  return { name: String(p.name || ''), nameAr: p.nameAr || null, category: p.category || null, price: isMoney(p.price) ? { ...p.price } : null, inStock: !!p.inStock };
+  return { name: String(p.name || ''), nameAr: p.nameAr || null, category: p.category || null, price: isMoney(p.price) ? { ...p.price } : null, inStock: !!p.inStock, images: mainPhoto(p.images) };
 }
 
 // Why a product cannot be added, or null if it can.

@@ -226,3 +226,24 @@ test('i18n: every English string has an Arabic one with the same placeholders', 
   assert.equal(categoryLabel('ar', 'phones'), 'هواتف');
   assert.equal(categoryLabel('ar', 'drones'), 'drones');
 });
+
+test('cart: keeps only the main photo path; bad image lists become []', () => {
+  const base = { id: 'p1', name: 'Phone', category: 'phones', price: { amount: 1250, currency: 'USD' }, inStock: true };
+  let c = Cart.add(Cart.emptyCart(), { ...base, images: ['/uploads/a.jpg', '/uploads/b.jpg'] }, 1).cart;
+  assert.deepEqual(c.lines[0].item.images, ['/uploads/a.jpg']);
+  c = Cart.add(Cart.emptyCart(), { ...base, images: [] }, 1).cart;
+  assert.deepEqual(c.lines[0].item.images, []);
+  c = Cart.add(Cart.emptyCart(), { ...base, images: [42, '/uploads/x.jpg'] }, 1).cart;
+  assert.deepEqual(c.lines[0].item.images, []);
+  c = Cart.add(Cart.emptyCart(), { ...base }, 1).cart;
+  assert.deepEqual(c.lines[0].item.images, []);
+});
+
+test('photo paths: relative paths get the API base, anything else is refused', () => {
+  const API = 'https://pos-wallycell.evolve-tech.org';
+  assert.equal(resolveAssetUrl(API, '/uploads/abc.jpg'), API + '/uploads/abc.jpg');
+  assert.equal(resolveAssetUrl(API, 'https://cdn.example/x.jpg'), 'https://cdn.example/x.jpg');
+  assert.equal(resolveAssetUrl(API, '//evil.example/x.jpg'), null);
+  assert.equal(resolveAssetUrl(API, 'javascript:alert(1)'), null);
+  assert.equal(resolveAssetUrl(API, ''), null);
+});

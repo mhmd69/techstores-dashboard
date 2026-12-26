@@ -22,7 +22,13 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; connect-src 'self' https://pos-wallycell.evolve-tech.org; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 export function createMockServer({ empty = false, delay = 0, origins = ['http://localhost:5173'], log = false, pageCap = 50 } = {}) {
-  const api = createMockApi({ empty, pageCap });
+  // Sample product photos: /uploads/sample-<kind>.webp is public/img/<kind>.webp ("phones" is the hero photo).
+  const uploads = {};
+  for (const f of fs.readdirSync(path.join(ROOT, 'img')).filter((x) => x.endsWith('.webp'))) {
+    const kind = f === 'hero-phones.webp' ? 'phones' : f.replace('.webp', '');
+    uploads['/uploads/sample-' + kind + '.webp'] = { type: 'image/webp', body: fs.readFileSync(path.join(ROOT, 'img', f)) };
+  }
+  const api = createMockApi({ empty, pageCap, uploads });
 
   function cors(req, res) {
     const origin = req.headers.origin;
