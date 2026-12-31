@@ -853,6 +853,118 @@
                           },
                           "inStock": {
                             "type": "boolean"
+                          },
+                          "images": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "description": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "en": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "summary": {
+                                    "type": "string"
+                                  },
+                                  "points": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "specs": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "label": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "label",
+                                        "value"
+                                      ]
+                                    }
+                                  },
+                                  "inBox": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "summary",
+                                  "points",
+                                  "specs",
+                                  "inBox"
+                                ]
+                              },
+                              "ar": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "summary": {
+                                    "type": "string"
+                                  },
+                                  "points": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "specs": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "label": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "label",
+                                        "value"
+                                      ]
+                                    }
+                                  },
+                                  "inBox": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "summary",
+                                  "points",
+                                  "specs",
+                                  "inBox"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "en",
+                              "ar"
+                            ]
                           }
                         },
                         "required": [
@@ -861,7 +973,9 @@
                           "nameAr",
                           "category",
                           "price",
-                          "inStock"
+                          "inStock",
+                          "images",
+                          "description"
                         ]
                       }
                     },
@@ -888,7 +1002,30 @@
                         "amount": 1250,
                         "currency": "USD"
                       },
-                      "inStock": true
+                      "inStock": true,
+                      "images": [
+                        "/uploads/0123456789abcdef0123456789abcdef.jpg"
+                      ],
+                      "description": {
+                        "en": {
+                          "summary": "A light phone with a long battery life.",
+                          "points": [
+                            "Fast charging",
+                            "Two SIM cards"
+                          ],
+                          "specs": [
+                            {
+                              "label": "Storage",
+                              "value": "256 GB"
+                            }
+                          ],
+                          "inBox": [
+                            "Phone",
+                            "USB-C cable"
+                          ]
+                        },
+                        "ar": null
+                      }
                     }
                   ],
                   "nextCursor": null
@@ -1098,6 +1235,118 @@
                     },
                     "inStock": {
                       "type": "boolean"
+                    },
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "description": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "en": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "summary": {
+                              "type": "string"
+                            },
+                            "points": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "specs": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "value"
+                                ]
+                              }
+                            },
+                            "inBox": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "summary",
+                            "points",
+                            "specs",
+                            "inBox"
+                          ]
+                        },
+                        "ar": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "summary": {
+                              "type": "string"
+                            },
+                            "points": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "specs": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "value"
+                                ]
+                              }
+                            },
+                            "inBox": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "summary",
+                            "points",
+                            "specs",
+                            "inBox"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "en",
+                        "ar"
+                      ]
                     }
                   },
                   "required": [
@@ -1106,7 +1355,9 @@
                     "nameAr",
                     "category",
                     "price",
-                    "inStock"
+                    "inStock",
+                    "images",
+                    "description"
                   ]
                 },
                 "example": {
@@ -1118,7 +1369,30 @@
                     "amount": 1250,
                     "currency": "USD"
                   },
-                  "inStock": true
+                  "inStock": true,
+                  "images": [
+                    "/uploads/0123456789abcdef0123456789abcdef.jpg"
+                  ],
+                  "description": {
+                    "en": {
+                      "summary": "A light phone with a long battery life.",
+                      "points": [
+                        "Fast charging",
+                        "Two SIM cards"
+                      ],
+                      "specs": [
+                        {
+                          "label": "Storage",
+                          "value": "256 GB"
+                        }
+                      ],
+                      "inBox": [
+                        "Phone",
+                        "USB-C cable"
+                      ]
+                    },
+                    "ar": null
+                  }
                 }
               }
             },

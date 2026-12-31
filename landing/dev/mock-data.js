@@ -2,6 +2,21 @@
 // This is test data only: the real page shows whatever the shop publishes.
 
 // Sample product photos (`images`) reuse the generic studio photos in public/img; some products have none (placeholder).
+// `description` covers each case: both languages, one language, no summary, only a summary. The rest have none (null).
+const DESCRIPTIONS = {
+  'iPhone 15 128GB': {
+    en: { summary: 'A bright 6.1-inch phone with a 48MP camera and USB-C. Unlocked, works with Alfa and touch.', points: ['48MP main camera', 'USB-C charging', 'Two SIM cards'],
+      specs: [{ label: 'Display', value: '6.1" OLED 2556 x 1179' }, { label: 'Storage', value: '128 GB' }, { label: 'Protection', value: 'IP68' }], inBox: ['Phone', 'USB-C cable'] },
+    ar: { summary: 'هاتف بشاشة 6.1 بوصة ساطعة وكاميرا 48 ميغابكسل ومنفذ USB-C. يعمل مع ألفا وتاتش.', points: ['كاميرا رئيسية 48 ميغابكسل', 'شحن عبر USB-C', 'شريحتان'],
+      specs: [{ label: 'الشاشة', value: '6.1" OLED 2556 x 1179' }, { label: 'التخزين', value: '128 جيغا' }, { label: 'الحماية', value: 'IP68' }], inBox: ['الهاتف', 'كابل USB-C'] },
+  },
+  'Samsung Galaxy A55': { en: { summary: 'A solid everyday phone.', points: ['Metal frame'], specs: [{ label: 'Storage', value: '256 GB' }], inBox: ['Phone'] }, ar: null },
+  'Redmi Note 13': { en: null, ar: { summary: 'هاتف عملي بسعر مناسب.', points: ['بطارية كبيرة'], specs: [{ label: 'التخزين', value: '128 GB' }], inBox: ['الهاتف', 'شاحن'] } },
+  'USB-C fast charger 25W': { en: { summary: '', points: ['25W fast charging'], specs: [{ label: 'Port', value: 'USB-C' }], inBox: ['Charger'] }, ar: null },
+  'Wireless earbuds': { en: { summary: 'Small earbuds with a charging case. <b>Plain text</b>, not HTML.', points: [], specs: [], inBox: [] }, ar: null },
+  'Clear case iPhone 15': { en: { summary: '', points: [], specs: [], inBox: [] }, ar: null },
+};
+
 export const PRODUCTS = [
   { id: '0f8fad5b-d9cb-469f-a165-70867728950e', name: 'iPhone 15 128GB', nameAr: 'آيفون 15 سعة 128 جيغا', category: 'phones', price: { amount: 79900, currency: 'USD' }, stock: 4, images: ['/uploads/sample-phone.webp', '/uploads/sample-phones.webp'] },
   { id: '1a2b3c4d-0001-4a8e-9f7a-3c1d2e4b5a61', name: 'Samsung Galaxy A55', nameAr: 'سامسونج غالاكسي A55', category: 'phones', price: { amount: 38900, currency: 'USD' }, stock: 6, images: [] },
@@ -22,7 +37,7 @@ export const PRODUCTS = [
   // Not active / not priced: never listed, but useful to test 422 answers.
   { id: '1a2b3c4d-0099-4a8e-9f7a-3c1d2e4b5a99', name: 'Old model (archived)', nameAr: null, category: 'phones', price: { amount: 100, currency: 'USD' }, stock: 5, active: false, images: [] },
   { id: '1a2b3c4d-0098-4a8e-9f7a-3c1d2e4b5a98', name: 'New arrival, no price yet', nameAr: null, category: 'phones', price: null, stock: 5, images: [] },
-];
+].map((p) => ({ ...p, description: DESCRIPTIONS[p.name] || null }));
 
 export const STORE = {
   version: 3,

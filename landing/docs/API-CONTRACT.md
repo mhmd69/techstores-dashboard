@@ -92,7 +92,17 @@ GET /api/public/products?limit=24
       "nameAr": "هاتف",
       "category": "phones",
       "price": { "amount": 1250, "currency": "USD" },
-      "inStock": true
+      "inStock": true,
+      "images": ["/uploads/0123456789abcdef0123456789abcdef.jpg"],
+      "description": {
+        "en": {
+          "summary": "A light phone with a long battery life.",
+          "points": ["Fast charging", "Two SIM cards"],
+          "specs": [{ "label": "Storage", "value": "256 GB" }],
+          "inBox": ["Phone", "USB-C cable"]
+        },
+        "ar": null
+      }
     }
   ],
   "nextCursor": null
@@ -102,6 +112,8 @@ GET /api/public/products?limit=24
 When `nextCursor` is not null, pass it as `cursor` to get the next page. A cursor is opaque. A bad one gives `400 invalid_cursor`. Paging stops after 5000 items.
 
 `nameAr` can be `null` when there is no Arabic name. Fall back to `name`.
+
+`description` is `null` for a product without one. Otherwise `en` or `ar` can be `null`: use the other language. `summary` can be `""` and the lists can be `[]`. All values are plain text, not HTML.
 
 ### GET /api/public/products/{id}
 
