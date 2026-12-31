@@ -380,6 +380,7 @@ html[lang="ar"] .hero h1 { line-height: 1.3; letter-spacing: 0; }
 .card-cat { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-decoration: none; margin-block-end: 3px; }
 html[lang="ar"] .card-cat { letter-spacing: 0; }
 .card-name { font-size: .98rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text); }
+.card-sum { font-size: .85rem; line-height: 1.45; margin: 4px 0 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
 .card-foot { padding: 8px 8px 6px; display: grid; gap: 10px; }
 .card-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .card .btn.small { width: 100%; background: var(--ink-btn); color: var(--ink-btn-text); border-color: transparent; border-radius: 12px; }
@@ -496,6 +497,18 @@ section.block { padding-block: 40px 8px; }
 .trust { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .trust li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-hi); color: var(--text-2); font-size: .9rem; font-weight: 600; }
 .trust .ico { color: var(--accent); }
+/* Product description: full width under the photo and the buy box. */
+.desc { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
+.desc > :last-child { margin-block-end: 0; }
+.desc h2 { font-size: 1.25rem; margin: 1.4em 0 .6em; }
+.desc > h2:first-child { margin-block-start: 0; }
+.desc-sum { max-width: 70ch; margin: 0 0 1em; color: var(--text-2); font-size: 1.05rem; white-space: pre-line; }
+.desc-specs { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.desc-specs > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 10px 0; border-block-end: 1px solid var(--line); }
+.desc-specs dt { color: var(--muted); }
+.desc-specs dd { margin: 0; font-weight: 600; }
+.desc-box { margin: 0; padding-inline-start: 1.3em; color: var(--text-2); display: grid; gap: 4px; }
+@media (max-width: 860px) { .desc-specs { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .detail { grid-template-columns: 1fr; gap: 20px; } .pstage { max-width: 520px; width: 100%; margin-inline: auto; } }
 @media (max-width: 420px) { .trust { grid-template-columns: 1fr; } }
 .related { padding-block: 48px 0; }
@@ -670,6 +683,21 @@ __mods['mock-data'] = (() => {
 // This is test data only: the real page shows whatever the shop publishes.
 
 // Sample product photos (`images`) reuse the generic studio photos in public/img; some products have none (placeholder).
+// `description` covers each case: both languages, one language, no summary, only a summary. The rest have none (null).
+const DESCRIPTIONS = {
+  'iPhone 15 128GB': {
+    en: { summary: 'A bright 6.1-inch phone with a 48MP camera and USB-C. Unlocked, works with Alfa and touch.', points: ['48MP main camera', 'USB-C charging', 'Two SIM cards'],
+      specs: [{ label: 'Display', value: '6.1" OLED 2556 x 1179' }, { label: 'Storage', value: '128 GB' }, { label: 'Protection', value: 'IP68' }], inBox: ['Phone', 'USB-C cable'] },
+    ar: { summary: 'هاتف بشاشة 6.1 بوصة ساطعة وكاميرا 48 ميغابكسل ومنفذ USB-C. يعمل مع ألفا وتاتش.', points: ['كاميرا رئيسية 48 ميغابكسل', 'شحن عبر USB-C', 'شريحتان'],
+      specs: [{ label: 'الشاشة', value: '6.1" OLED 2556 x 1179' }, { label: 'التخزين', value: '128 جيغا' }, { label: 'الحماية', value: 'IP68' }], inBox: ['الهاتف', 'كابل USB-C'] },
+  },
+  'Samsung Galaxy A55': { en: { summary: 'A solid everyday phone.', points: ['Metal frame'], specs: [{ label: 'Storage', value: '256 GB' }], inBox: ['Phone'] }, ar: null },
+  'Redmi Note 13': { en: null, ar: { summary: 'هاتف عملي بسعر مناسب.', points: ['بطارية كبيرة'], specs: [{ label: 'التخزين', value: '128 GB' }], inBox: ['الهاتف', 'شاحن'] } },
+  'USB-C fast charger 25W': { en: { summary: '', points: ['25W fast charging'], specs: [{ label: 'Port', value: 'USB-C' }], inBox: ['Charger'] }, ar: null },
+  'Wireless earbuds': { en: { summary: 'Small earbuds with a charging case. <b>Plain text</b>, not HTML.', points: [], specs: [], inBox: [] }, ar: null },
+  'Clear case iPhone 15': { en: { summary: '', points: [], specs: [], inBox: [] }, ar: null },
+};
+
 const PRODUCTS = [
   { id: '0f8fad5b-d9cb-469f-a165-70867728950e', name: 'iPhone 15 128GB', nameAr: 'آيفون 15 سعة 128 جيغا', category: 'phones', price: { amount: 79900, currency: 'USD' }, stock: 4, images: ['/uploads/sample-phone.webp', '/uploads/sample-phones.webp'] },
   { id: '1a2b3c4d-0001-4a8e-9f7a-3c1d2e4b5a61', name: 'Samsung Galaxy A55', nameAr: 'سامسونج غالاكسي A55', category: 'phones', price: { amount: 38900, currency: 'USD' }, stock: 6, images: [] },
@@ -690,7 +718,7 @@ const PRODUCTS = [
   // Not active / not priced: never listed, but useful to test 422 answers.
   { id: '1a2b3c4d-0099-4a8e-9f7a-3c1d2e4b5a99', name: 'Old model (archived)', nameAr: null, category: 'phones', price: { amount: 100, currency: 'USD' }, stock: 5, active: false, images: [] },
   { id: '1a2b3c4d-0098-4a8e-9f7a-3c1d2e4b5a98', name: 'New arrival, no price yet', nameAr: null, category: 'phones', price: null, stock: 5, images: [] },
-];
+].map((p) => ({ ...p, description: DESCRIPTIONS[p.name] || null }));
 
 const STORE = {
   version: 3,
@@ -779,7 +807,7 @@ function createMockApi({ empty = false, pageCap = 50, uploads = {} } = {}) {
   const hits = new Map(); // ip|bucket -> [timestamps]
   const calls = []; // request log for tests
 
-  const publicProduct = (p) => ({ id: p.id, name: p.name, nameAr: p.nameAr, category: p.category, price: p.price, inStock: (stock.get(p.id) || 0) > 0, images: p.images || [] });
+  const publicProduct = (p) => ({ id: p.id, name: p.name, nameAr: p.nameAr, category: p.category, price: p.price, inStock: (stock.get(p.id) || 0) > 0, images: p.images || [], description: p.description || null });
   const listed = () => PRODUCTS.filter((p) => p.active !== false && p.price);
 
   function limit(ip, bucket, max, windowMs) {
@@ -1164,6 +1192,9 @@ const STRINGS = {
     'product.noImage': 'No photo yet',
     'product.photos': 'Product photos',
     'product.photoN': 'Photo {n} of {total}',
+    'product.description': 'Description',
+    'product.specs': 'Specifications',
+    'product.inBox': 'In the box',
     'product.priceNote': 'The final price is confirmed when you place the order.',
     'product.otherCurrency': 'Your cart is in {cur}. This product is priced in {other}, so it needs a separate order.',
     'product.maxQty': 'You can order up to 10 of each product.',
@@ -1328,6 +1359,9 @@ const STRINGS = {
     'product.noImage': 'لا صورة بعد',
     'product.photos': 'صور المنتج',
     'product.photoN': 'الصورة {n} من {total}',
+    'product.description': 'الوصف',
+    'product.specs': 'المواصفات',
+    'product.inBox': 'محتويات العلبة',
     'product.priceNote': 'يتأكد السعر النهائي عند إرسال الطلب.',
     'product.otherCurrency': 'سلتك بعملة {cur}. هذا المنتج مسعّر بعملة {other}، لذلك يحتاج إلى طلب منفصل.',
     'product.maxQty': 'يمكنك طلب 10 قطع كحد أقصى من كل منتج.',
@@ -1921,6 +1955,47 @@ function pageTitle(index, page, lang) {
 return { TYPES, LAYOUT_PAGES, indexContent, pick, keysOf, contentPages, sections, safeHref, pageTitle };
 })();
 
+__mods['description'] = (() => {
+// Product descriptions from the API: { en: Text | null, ar: Text | null } | null, where
+// Text is { summary, points[], specs[{ label, value }], inBox[] }. All values are plain text.
+// Most products have none. Any part can be empty, and empty parts are not shown.
+
+const str = (v) => (typeof v === 'string' ? v.trim() : '');
+const list = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
+
+// One language, cleaned up, or null when it has nothing to show.
+function clean(text) {
+  if (!text || typeof text !== 'object') return null;
+  const out = {
+    summary: str(text.summary),
+    points: list(text.points),
+    specs: (Array.isArray(text.specs) ? text.specs : [])
+      .map((s) => ({ label: str(s && s.label), value: str(s && s.value) }))
+      .filter((s) => s.label && s.value),
+    inBox: list(text.inBox),
+  };
+  return out.summary || out.points.length || out.specs.length || out.inBox.length ? out : null;
+}
+
+// The description to show in `lang`: that language, else the other one, else null.
+// `lang` and `dir` in the result are those of the text, which differ from the page's on a fallback.
+function pickDescription(description, lang) {
+  if (!description || typeof description !== 'object') return null;
+  for (const l of lang === 'ar' ? ['ar', 'en'] : ['en', 'ar']) {
+    const text = clean(description[l]);
+    if (text) return { ...text, lang: l, dir: l === 'ar' ? 'rtl' : 'ltr' };
+  }
+  return null;
+}
+
+// Inside Arabic text, a value with no Arabic letters (6.78" LCD 720 x 1576) reads left to right.
+function valueDir(value, dir) {
+  return dir === 'rtl' && !/[\u0600-\u06FF]/.test(value) ? 'ltr' : dir;
+}
+
+return { pickDescription, valueDir };
+})();
+
 __mods['config'] = (() => {
 // Where the public API lives.
 // Production (any host but localhost): always the real API.
@@ -2286,6 +2361,7 @@ const { formatMoney, multiply } = __mods['money'];
 const Cart = __mods['cart'];
 const Order = __mods['order'];
 const Content = __mods['content'];
+const { pickDescription, valueDir } = __mods['description'];
 const FX = __mods['fx'];
 const { productDrawing, heroPhones, kindFor } = __mods['art'];
 
@@ -2864,6 +2940,7 @@ function openDrawer(freshId) {
 
 function productCard(p) {
   rememberCategory(p.category);
+  const desc = pickDescription(p.description, S.lang);
   const href = '/products/' + encodeURIComponent(p.id);
   const why = Cart.addBlocker(S.cart, p, 1);
   const art = productArt(p);
@@ -2874,7 +2951,8 @@ function productCard(p) {
     h('a', { class: 'card-link', href }, art,
       h('div', { class: 'card-body' },
         p.category ? h('span', { class: 'card-cat' }, categoryLabel(S.lang, p.category)) : null,
-        nameEl('h3', p, 'card-name'))),
+        nameEl('h3', p, 'card-name'),
+        desc && desc.summary ? h('p', { class: 'card-sum', lang: desc.lang, dir: desc.dir }, desc.summary) : null)),
     h('div', { class: 'card-foot' }, h('div', { class: 'card-meta' }, money(p.price), stockBadge(p)), addBtn));
 }
 
@@ -3123,6 +3201,21 @@ async function renderProducts(main, r, alive) {
   await load(true);
 }
 
+// Summary, points, specs, then what is in the box. Empty parts are left out with their heading.
+// Headings are in the language of the text, so a fallback block stays in one language.
+function descriptionBlock(p) {
+  const d = pickDescription(p.description, S.lang);
+  if (!d) return null;
+  const value = (text) => h('bdi', { dir: valueDir(text, d.dir) }, text);
+  const title = (key) => h('h2', null, t(d.lang, key));
+  return h('section', { class: 'desc', lang: d.lang, dir: d.dir, 'aria-label': t(d.lang, 'product.description') },
+    d.summary ? h('p', { class: 'desc-sum' }, d.summary) : null,
+    d.points.length ? h('ul', { class: 'block-list desc-points' }, d.points.map((x) => h('li', null, value(x)))) : null,
+    d.specs.length ? [title('product.specs'), h('dl', { class: 'desc-specs' }, d.specs.map((s) =>
+      h('div', null, h('dt', null, value(s.label)), h('dd', null, value(s.value)))))] : null,
+    d.inBox.length ? [title('product.inBox'), h('ul', { class: 'desc-box' }, d.inBox.map((x) => h('li', null, value(x))))] : null);
+}
+
 async function renderProduct(main, r, alive) {
   main.replaceChildren(h('div', { class: 'wrap page' }, loadingLine()));
   let p;
@@ -3208,7 +3301,8 @@ async function renderProduct(main, r, alive) {
           h('p', { class: 'muted small' }, L('product.priceNote')),
           addRow,
           note),
-        h('ul', { class: 'trust' }, TRUST.map(([ic, key]) => h('li', null, icon(ic), L(key)))))),
+        h('ul', { class: 'trust' }, TRUST.map(([ic, key]) => h('li', null, icon(ic), L(key))))),
+      descriptionBlock(p)),
     related), bar);
 
   if (bar && addRow && typeof IntersectionObserver === 'function') {

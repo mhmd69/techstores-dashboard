@@ -32,7 +32,7 @@ export function createMockApi({ empty = false, pageCap = 50, uploads = {} } = {}
   const hits = new Map(); // ip|bucket -> [timestamps]
   const calls = []; // request log for tests
 
-  const publicProduct = (p) => ({ id: p.id, name: p.name, nameAr: p.nameAr, category: p.category, price: p.price, inStock: (stock.get(p.id) || 0) > 0, images: p.images || [] });
+  const publicProduct = (p) => ({ id: p.id, name: p.name, nameAr: p.nameAr, category: p.category, price: p.price, inStock: (stock.get(p.id) || 0) > 0, images: p.images || [], description: p.description || null });
   const listed = () => PRODUCTS.filter((p) => p.active !== false && p.price);
 
   function limit(ip, bucket, max, windowMs) {

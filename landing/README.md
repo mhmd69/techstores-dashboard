@@ -132,7 +132,7 @@ How the deployed site behaves:
 |---|---|---|
 | `/` | Home, built to sell: hero with phone drawings and a glass card cycling through products in stock (with Add to cart), category tiles, panels for the biggest categories, "In the shop" grid, published `home` blocks, WhatsApp banner, store contact details | `store`, `content`, `products?limit=50` |
 | `/products?q=&category=` | List with search (350 ms debounce), category chips and "Load more" (`nextCursor`) | `products` |
-| `/products/:id` | Product detail: large drawing, buy box with Add to cart and Buy now, sticky buy bar on phones, "More in this category" shelf | `products/{id}`, `products?category=` |
+| `/products/:id` | Product detail: large drawing, buy box with Add to cart and Buy now, sticky buy bar on phones, the product's description, "More in this category" shelf | `products/{id}`, `products?category=` |
 | `/cart` | Cart, which re-checks price and stock of each line | `products/{id}` per line |
 | `/checkout` | Order form with the hidden honeypot field `website` | `POST orders` |
 | `/order/confirmed` | Reference and total as returned by the server | none |
@@ -141,6 +141,12 @@ How the deployed site behaves:
 There is no categories endpoint, so the chips are built from the categories of the products already loaded.
 
 A product shows its name in the page language (`nameAr`, or `name` if that is `null`) and its own price and currency. Availability is only "In stock" or "Out of stock", because the API sends no stock numbers.
+
+**Descriptions** come from the product's `description`, which the store edits in the dashboard (an edit can take about a minute to show):
+- **Product page:** summary, points, specifications, then "In the box". Empty parts are left out with their heading, and a product with no description shows nothing extra.
+- **Cards:** the summary only, cut to 2 lines.
+- **Language:** the page language, or the other one if that is `null` or empty. The block then carries the `lang` and `dir` of its text, and its headings follow that language.
+- **Plain text:** values are never treated as HTML.
 
 ## Design
 
@@ -242,6 +248,7 @@ landing/
     js/cart.js       <- one-currency cart rules
     js/money.js      <- integer money formatting
     js/content.js    <- content blocks, language fallback, safe links
+    js/description.js <- product description: language choice, empty parts
     js/i18n.js       <- English and Arabic interface strings
     js/config.js     <- API base URL
     js/fx.js         <- light motion (fade-in, fly to cart, carousel)

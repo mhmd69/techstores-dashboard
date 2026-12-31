@@ -8,6 +8,7 @@ import { formatMoney, multiply } from './money.js';
 import * as Cart from './cart.js';
 import * as Order from './order.js';
 import * as Content from './content.js';
+import { pickDescription, valueDir } from './description.js';
 import * as FX from './fx.js';
 import { productDrawing, heroPhones, kindFor } from './art.js';
 
@@ -586,6 +587,7 @@ function openDrawer(freshId) {
 
 function productCard(p) {
   rememberCategory(p.category);
+  const desc = pickDescription(p.description, S.lang);
   const href = '/products/' + encodeURIComponent(p.id);
   const why = Cart.addBlocker(S.cart, p, 1);
   const art = productArt(p);
@@ -596,7 +598,8 @@ function productCard(p) {
     h('a', { class: 'card-link', href }, art,
       h('div', { class: 'card-body' },
         p.category ? h('span', { class: 'card-cat' }, categoryLabel(S.lang, p.category)) : null,
-        nameEl('h3', p, 'card-name'))),
+        nameEl('h3', p, 'card-name'),
+        desc && desc.summary ? h('p', { class: 'card-sum', lang: desc.lang, dir: desc.dir }, desc.summary) : null)),
     h('div', { class: 'card-foot' }, h('div', { class: 'card-meta' }, money(p.price), stockBadge(p)), addBtn));
 }
 
@@ -845,6 +848,21 @@ async function renderProducts(main, r, alive) {
   await load(true);
 }
 
+// Summary, points, specs, then what is in the box. Empty parts are left out with their heading.
+// Headings are in the language of the text, so a fallback block stays in one language.
+function descriptionBlock(p) {
+  const d = pickDescription(p.description, S.lang);
+  if (!d) return null;
+  const value = (text) => h('bdi', { dir: valueDir(text, d.dir) }, text);
+  const title = (key) => h('h2', null, t(d.lang, key));
+  return h('section', { class: 'desc', lang: d.lang, dir: d.dir, 'aria-label': t(d.lang, 'product.description') },
+    d.summary ? h('p', { class: 'desc-sum' }, d.summary) : null,
+    d.points.length ? h('ul', { class: 'block-list desc-points' }, d.points.map((x) => h('li', null, value(x)))) : null,
+    d.specs.length ? [title('product.specs'), h('dl', { class: 'desc-specs' }, d.specs.map((s) =>
+      h('div', null, h('dt', null, value(s.label)), h('dd', null, value(s.value)))))] : null,
+    d.inBox.length ? [title('product.inBox'), h('ul', { class: 'desc-box' }, d.inBox.map((x) => h('li', null, value(x))))] : null);
+}
+
 async function renderProduct(main, r, alive) {
   main.replaceChildren(h('div', { class: 'wrap page' }, loadingLine()));
   let p;
@@ -930,7 +948,8 @@ async function renderProduct(main, r, alive) {
           h('p', { class: 'muted small' }, L('product.priceNote')),
           addRow,
           note),
-        h('ul', { class: 'trust' }, TRUST.map(([ic, key]) => h('li', null, icon(ic), L(key)))))),
+        h('ul', { class: 'trust' }, TRUST.map(([ic, key]) => h('li', null, icon(ic), L(key))))),
+      descriptionBlock(p)),
     related), bar);
 
   if (bar && addRow && typeof IntersectionObserver === 'function') {
