@@ -4,6 +4,7 @@ import { formatMoney, formatAmount, multiply, sum, isMoney } from '../public/js/
 import * as Cart from '../public/js/cart.js';
 import * as Order from '../public/js/order.js';
 import * as Content from '../public/js/content.js';
+import { pickDescription, valueDir } from '../public/js/description.js';
 import { t, _strings, categoryLabel } from '../public/js/i18n.js';
 import { createApi, parseRetryAfter, resolveAssetUrl, ApiError } from '../public/js/api.js';
 
@@ -246,4 +247,27 @@ test('photo paths: relative paths get the API base, anything else is refused', (
   assert.equal(resolveAssetUrl(API, '//evil.example/x.jpg'), null);
   assert.equal(resolveAssetUrl(API, 'javascript:alert(1)'), null);
   assert.equal(resolveAssetUrl(API, ''), null);
+});
+
+test('description: page language first, then the other one, with the lang and dir of the text', () => {
+  const T = (summary, extra = {}) => ({ summary, points: [], specs: [], inBox: [], ...extra });
+  const both = { en: T('Hello'), ar: T('مرحبا') };
+  assert.deepEqual([pickDescription(both, 'en').summary, pickDescription(both, 'ar').summary], ['Hello', 'مرحبا']);
+  const en = pickDescription({ en: T('Hello'), ar: null }, 'ar');
+  assert.deepEqual([en.summary, en.lang, en.dir], ['Hello', 'en', 'ltr']);
+  const ar = pickDescription({ en: null, ar: T('مرحبا') }, 'en');
+  assert.deepEqual([ar.summary, ar.lang, ar.dir], ['مرحبا', 'ar', 'rtl']);
+});
+
+test('description: nothing to show is null; empty parts stay empty', () => {
+  const none = { summary: ' ', points: [''], specs: [{ label: 'x', value: '' }], inBox: [] };
+  for (const d of [null, undefined, 'x', {}, { en: null, ar: null }, { en: none, ar: none }]) assert.equal(pickDescription(d, 'en'), null);
+  const d = pickDescription({ en: { points: ['a', 3, ' b '] }, ar: null }, 'en');
+  assert.deepEqual([d.summary, d.points, d.specs, d.inBox], ['', ['a', 'b'], [], []]);
+});
+
+test('description: Latin values read left to right inside Arabic', () => {
+  assert.equal(valueDir('6.78" LCD 720 x 1576', 'rtl'), 'ltr');
+  assert.equal(valueDir('6000 مللي أمبير', 'rtl'), 'rtl');
+  assert.equal(valueDir('IP52', 'ltr'), 'ltr');
 });

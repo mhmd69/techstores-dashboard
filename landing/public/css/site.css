@@ -370,6 +370,7 @@ html[lang="ar"] .hero h1 { line-height: 1.3; letter-spacing: 0; }
 .card-cat { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-decoration: none; margin-block-end: 3px; }
 html[lang="ar"] .card-cat { letter-spacing: 0; }
 .card-name { font-size: .98rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text); }
+.card-sum { font-size: .85rem; line-height: 1.45; margin: 4px 0 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
 .card-foot { padding: 8px 8px 6px; display: grid; gap: 10px; }
 .card-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .card .btn.small { width: 100%; background: var(--ink-btn); color: var(--ink-btn-text); border-color: transparent; border-radius: 12px; }
@@ -453,6 +454,8 @@ section.block { padding-block: 40px 8px; }
 .search-ico { position: absolute; inset-inline-start: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block-end: 2px; }
 .chips::-webkit-scrollbar { display: none; }
+/* Wide screens show every category at once. That can take a few rows, so the toolbar does not stick there. */
+@media (min-width: 821px) { .toolbar { position: static; } .chips { flex-wrap: wrap; overflow: visible; } }
 .chip { flex: none; border: 1px solid var(--line-2); background: var(--glass); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--text-2); cursor: pointer; min-height: 40px; }
 .chip:hover { border-color: var(--text-2); color: var(--text); }
 .chip.on { background: var(--ink-btn); color: var(--ink-btn-text); border-color: transparent; }
@@ -483,11 +486,18 @@ section.block { padding-block: 40px 8px; }
 .add-note { min-height: 1.5em; margin: 6px 0 0; }
 .add-note.ok { color: var(--ok); }
 .add-note.warn, .warn-text { color: var(--warn); }
-.trust { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.trust li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-hi); color: var(--text-2); font-size: .9rem; font-weight: 600; }
-.trust .ico { color: var(--accent); }
+/* Product description, between the name and the buy box. */
+.desc { margin-block: 14px 0; min-width: 0; overflow-wrap: anywhere; }
+.desc > :last-child { margin-block-end: 0; }
+.desc h2 { font-size: 1.25rem; margin: 1.4em 0 .6em; }
+.desc > h2:first-child { margin-block-start: 0; }
+.desc-sum { max-width: 70ch; margin: 0 0 1em; color: var(--text-2); font-size: 1.05rem; white-space: pre-line; }
+.desc-specs { margin: 0; display: grid; }
+.desc-specs > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 7px 0; border-block-end: 1px solid var(--line); }
+.desc-specs dt { color: var(--muted); }
+.desc-specs dd { margin: 0; font-weight: 600; }
+.desc-box { margin: 0; padding-inline-start: 1.3em; color: var(--text-2); display: grid; gap: 4px; }
 @media (max-width: 860px) { .detail { grid-template-columns: 1fr; gap: 20px; } .pstage { max-width: 520px; width: 100%; margin-inline: auto; } }
-@media (max-width: 420px) { .trust { grid-template-columns: 1fr; } }
 .related { padding-block: 48px 0; }
 
 .buybar { position: fixed; inset-inline: 0; bottom: 0; z-index: 35; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-block-start: 1px solid var(--line-2); display: none; align-items: center; gap: 12px; transform: translateY(110%); transition: transform .3s var(--ease); }
