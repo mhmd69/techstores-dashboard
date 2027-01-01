@@ -615,12 +615,28 @@ function railButtons(rail) {
 }
 
 function rememberCategory(c) {
-  if (c && S.categories.size < 40) S.categories.add(c);
+  if (c) S.categories.add(c);
 }
 
 // ---------- pages ----------
 
 // The facts every shop page can say without inventing anything (they come from the order rules).
+// There is no categories endpoint, so walk the whole catalog once per visit and collect them.
+// `onNew` runs when a page brings new ones. If it fails part way, the next visit to the list tries again.
+let allCategories = null;
+function loadCategories(onNew) {
+  allCategories ||= (async () => {
+    let cursor;
+    do {
+      const data = await api.products({ limit: 50, cursor });
+      const before = S.categories.size;
+      for (const p of data.items || []) if (validProduct(p)) rememberCategory(p.category);
+      cursor = data.nextCursor || undefined;
+      if (S.categories.size > before) onNew();
+    } while (cursor);
+  })().catch(() => { allCategories = null; });
+}
+
 const TRUST = [['cash', 'trust.pay'], ['globe', 'trust.currency'], ['call', 'trust.confirm'], ['clock', 'trust.order']];
 
 const byStockFirst = (a, b) => (b.inStock === true) - (a.inStock === true);
@@ -786,8 +802,8 @@ async function renderProducts(main, r, alive) {
   }
 
   function drawChips() {
-    const all = [...S.categories].sort();
-    if (state.category && !all.includes(state.category)) all.push(state.category);
+    const all = [...new Set([...S.categories, state.category])].filter(Boolean)
+      .sort((a, b) => categoryLabel(S.lang, a).localeCompare(categoryLabel(S.lang, b), S.lang));
     if (!all.length) { chips.replaceChildren(); return; }
     const chip = (value, label) => h('button', { type: 'button', class: 'chip' + (state.category === value ? ' on' : ''), 'aria-pressed': String(state.category === value),
       on: { click: () => { state.category = value; syncUrl(); drawChips(); load(true); } } }, label);
@@ -845,6 +861,7 @@ async function renderProducts(main, r, alive) {
       chips),
     grid, status, h('div', { class: 'more-row' }, moreBtn)));
   drawChips();
+  loadCategories(() => { if (alive()) drawChips(); });
   await load(true);
 }
 
@@ -929,7 +946,7 @@ async function renderProduct(main, r, alive) {
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.increase'), on: { click: () => stepQty(1) } }, '+')),
     add, buy) : null;
 
-  // Sticky bar on phones, shown once the main button has scrolled away.
+  // Sticky bar on phones, shown while the main button is off screen (a long description can push it down).
   const bar = p.inStock && !blocked ? h('div', { class: 'buybar' },
     h('div', { class: 'buybar-info' }, h('div', { class: 'buybar-name', dir: nameDir(p) }, productName(p)), money(p.price)),
     h('button', { class: 'btn primary', type: 'button', on: { click: () => { const e = addToCart(p, 1, { from: front, drawer: true }); if (e) toast(blockerText(e, p)); } } }, icon('plus'), L('product.add'))) : null;
@@ -943,20 +960,19 @@ async function renderProduct(main, r, alive) {
         p.category ? h('a', { class: 'card-cat', href: '/products?category=' + encodeURIComponent(p.category) }, categoryLabel(S.lang, p.category)) : null,
         nameEl('h1', p),
         S.lang === 'ar' && p.nameAr && p.name !== p.nameAr ? h('p', { class: 'alt-name', lang: 'en', dir: 'ltr' }, p.name) : null,
+        descriptionBlock(p),
         h('div', { class: 'buybox' },
           h('p', { class: 'detail-price' }, money(p.price, 'price big'), stockBadge(p)),
           h('p', { class: 'muted small' }, L('product.priceNote')),
           addRow,
-          note),
-        h('ul', { class: 'trust' }, TRUST.map(([ic, key]) => h('li', null, icon(ic), L(key))))),
-      descriptionBlock(p)),
+          note))),
     related), bar);
 
   if (bar && addRow && typeof IntersectionObserver === 'function') {
     document.body.classList.add('has-buybar');
     const io = new IntersectionObserver(([en]) => {
       if (!bar.isConnected) { io.disconnect(); return; }
-      bar.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0);
+      bar.classList.toggle('show', !en.isIntersecting);
     });
     io.observe(addRow);
   }

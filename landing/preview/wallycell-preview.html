@@ -464,6 +464,8 @@ section.block { padding-block: 40px 8px; }
 .search-ico { position: absolute; inset-inline-start: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block-end: 2px; }
 .chips::-webkit-scrollbar { display: none; }
+/* Wide screens show every category at once. That can take a few rows, so the toolbar does not stick there. */
+@media (min-width: 821px) { .toolbar { position: static; } .chips { flex-wrap: wrap; overflow: visible; } }
 .chip { flex: none; border: 1px solid var(--line-2); background: var(--glass); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--text-2); cursor: pointer; min-height: 40px; }
 .chip:hover { border-color: var(--text-2); color: var(--text); }
 .chip.on { background: var(--ink-btn); color: var(--ink-btn-text); border-color: transparent; }
@@ -494,23 +496,18 @@ section.block { padding-block: 40px 8px; }
 .add-note { min-height: 1.5em; margin: 6px 0 0; }
 .add-note.ok { color: var(--ok); }
 .add-note.warn, .warn-text { color: var(--warn); }
-.trust { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.trust li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-hi); color: var(--text-2); font-size: .9rem; font-weight: 600; }
-.trust .ico { color: var(--accent); }
-/* Product description: full width under the photo and the buy box. */
-.desc { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
+/* Product description, between the name and the buy box. */
+.desc { margin-block: 14px 0; min-width: 0; overflow-wrap: anywhere; }
 .desc > :last-child { margin-block-end: 0; }
 .desc h2 { font-size: 1.25rem; margin: 1.4em 0 .6em; }
 .desc > h2:first-child { margin-block-start: 0; }
 .desc-sum { max-width: 70ch; margin: 0 0 1em; color: var(--text-2); font-size: 1.05rem; white-space: pre-line; }
-.desc-specs { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
-.desc-specs > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 10px 0; border-block-end: 1px solid var(--line); }
+.desc-specs { margin: 0; display: grid; }
+.desc-specs > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 7px 0; border-block-end: 1px solid var(--line); }
 .desc-specs dt { color: var(--muted); }
 .desc-specs dd { margin: 0; font-weight: 600; }
 .desc-box { margin: 0; padding-inline-start: 1.3em; color: var(--text-2); display: grid; gap: 4px; }
-@media (max-width: 860px) { .desc-specs { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .detail { grid-template-columns: 1fr; gap: 20px; } .pstage { max-width: 520px; width: 100%; margin-inline: auto; } }
-@media (max-width: 420px) { .trust { grid-template-columns: 1fr; } }
 .related { padding-block: 48px 0; }
 
 .buybar { position: fixed; inset-inline: 0; bottom: 0; z-index: 35; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-block-start: 1px solid var(--line-2); display: none; align-items: center; gap: 12px; transform: translateY(110%); transition: transform .3s var(--ease); }
@@ -2968,12 +2965,28 @@ function railButtons(rail) {
 }
 
 function rememberCategory(c) {
-  if (c && S.categories.size < 40) S.categories.add(c);
+  if (c) S.categories.add(c);
 }
 
 // ---------- pages ----------
 
 // The facts every shop page can say without inventing anything (they come from the order rules).
+// There is no categories endpoint, so walk the whole catalog once per visit and collect them.
+// `onNew` runs when a page brings new ones. If it fails part way, the next visit to the list tries again.
+let allCategories = null;
+function loadCategories(onNew) {
+  allCategories ||= (async () => {
+    let cursor;
+    do {
+      const data = await api.products({ limit: 50, cursor });
+      const before = S.categories.size;
+      for (const p of data.items || []) if (validProduct(p)) rememberCategory(p.category);
+      cursor = data.nextCursor || undefined;
+      if (S.categories.size > before) onNew();
+    } while (cursor);
+  })().catch(() => { allCategories = null; });
+}
+
 const TRUST = [['cash', 'trust.pay'], ['globe', 'trust.currency'], ['call', 'trust.confirm'], ['clock', 'trust.order']];
 
 const byStockFirst = (a, b) => (b.inStock === true) - (a.inStock === true);
@@ -3139,8 +3152,8 @@ async function renderProducts(main, r, alive) {
   }
 
   function drawChips() {
-    const all = [...S.categories].sort();
-    if (state.category && !all.includes(state.category)) all.push(state.category);
+    const all = [...new Set([...S.categories, state.category])].filter(Boolean)
+      .sort((a, b) => categoryLabel(S.lang, a).localeCompare(categoryLabel(S.lang, b), S.lang));
     if (!all.length) { chips.replaceChildren(); return; }
     const chip = (value, label) => h('button', { type: 'button', class: 'chip' + (state.category === value ? ' on' : ''), 'aria-pressed': String(state.category === value),
       on: { click: () => { state.category = value; syncUrl(); drawChips(); load(true); } } }, label);
@@ -3198,6 +3211,7 @@ async function renderProducts(main, r, alive) {
       chips),
     grid, status, h('div', { class: 'more-row' }, moreBtn)));
   drawChips();
+  loadCategories(() => { if (alive()) drawChips(); });
   await load(true);
 }
 
@@ -3282,7 +3296,7 @@ async function renderProduct(main, r, alive) {
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': L('cart.increase'), on: { click: () => stepQty(1) } }, '+')),
     add, buy) : null;
 
-  // Sticky bar on phones, shown once the main button has scrolled away.
+  // Sticky bar on phones, shown while the main button is off screen (a long description can push it down).
   const bar = p.inStock && !blocked ? h('div', { class: 'buybar' },
     h('div', { class: 'buybar-info' }, h('div', { class: 'buybar-name', dir: nameDir(p) }, productName(p)), money(p.price)),
     h('button', { class: 'btn primary', type: 'button', on: { click: () => { const e = addToCart(p, 1, { from: front, drawer: true }); if (e) toast(blockerText(e, p)); } } }, icon('plus'), L('product.add'))) : null;
@@ -3296,20 +3310,19 @@ async function renderProduct(main, r, alive) {
         p.category ? h('a', { class: 'card-cat', href: '/products?category=' + encodeURIComponent(p.category) }, categoryLabel(S.lang, p.category)) : null,
         nameEl('h1', p),
         S.lang === 'ar' && p.nameAr && p.name !== p.nameAr ? h('p', { class: 'alt-name', lang: 'en', dir: 'ltr' }, p.name) : null,
+        descriptionBlock(p),
         h('div', { class: 'buybox' },
           h('p', { class: 'detail-price' }, money(p.price, 'price big'), stockBadge(p)),
           h('p', { class: 'muted small' }, L('product.priceNote')),
           addRow,
-          note),
-        h('ul', { class: 'trust' }, TRUST.map(([ic, key]) => h('li', null, icon(ic), L(key))))),
-      descriptionBlock(p)),
+          note))),
     related), bar);
 
   if (bar && addRow && typeof IntersectionObserver === 'function') {
     document.body.classList.add('has-buybar');
     const io = new IntersectionObserver(([en]) => {
       if (!bar.isConnected) { io.disconnect(); return; }
-      bar.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0);
+      bar.classList.toggle('show', !en.isIntersecting);
     });
     io.observe(addRow);
   }

@@ -27,7 +27,7 @@ const ID = {
   summaryOnly: '1a2b3c4d-0006-4a8e-9f7a-3c1d2e4b5a66',
   allEmpty: '1a2b3c4d-0007-4a8e-9f7a-3c1d2e4b5a67',
 };
-const mock = createMockServer({});
+const mock = createMockServer({ pageCap: 6 });
 await new Promise((r) => mock.server.listen(5194, 'localhost', r));
 const BASE = 'http://localhost:5194';
 const browser = await chromium.launch();
@@ -63,6 +63,14 @@ try {
     check(d.headings[1] === (lang === 'ar' ? 'محتويات العلبة' : 'In the box') && d.points.length === 3 && d.specs.length === 3 && d.inBox.length === 2, name + 'points, specs and box contents', d);
     check(await page.locator('.desc-specs dd bdi').first().getAttribute('dir') === 'ltr', name + 'Latin spec value reads left to right');
     check(await wide(), name + 'no sideways scroll');
+    const spot = await page.evaluate(() => { const y = (q) => document.querySelector(q).getBoundingClientRect(); return [y('.detail h1').bottom <= y('.desc').top, y('.desc').bottom <= y('.buybox').top, document.querySelectorAll('.trust').length]; });
+    check(spot[0] && spot[1] && spot[2] === 0, name + 'description sits between the name and the price, no trust list', spot);
+    if (size === 'phone') {
+      const buyable = () => page.evaluate(() => { const r = document.querySelector('.add-row').getBoundingClientRect(); return [document.querySelector('.buybar').classList.contains('show'), r.top < innerHeight && r.bottom > 0]; });
+      await page.waitForTimeout(300);
+      const b = await buyable();
+      check(b[0] !== b[1], name + 'buy bar shows while the main button is off screen', b);
+    }
     if (OUT) await page.screenshot({ path: path.join(OUT, `product-${lang}-${size}.png`), fullPage: true });
 
     d = await open(ID.enOnly);
@@ -79,8 +87,14 @@ try {
       check(d === null && !/undefined|null/.test(await page.textContent('main')), name + k + ' description shows nothing', d);
     }
 
+    await page.goto(BASE + '/products?q=iphone');
+    await page.waitForFunction(() => document.querySelectorAll('.chips .chip').length === 12).catch(() => {});
+    const chips = await page.evaluate(() => { const c = [...document.querySelectorAll('.chips .chip')]; return [c.length, c.every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), document.querySelectorAll('.grid .card').length]; });
+    check(chips[0] === 12 && chips[2] === 3, name + 'a search shows every category without "Load more"', chips);
+    if (size === 'desktop') check(chips[1], name + 'all category chips are in view', chips);
     await page.goto(BASE + '/products');
     await page.waitForSelector('.grid .card');
+    for (const n of [12, 16]) { await page.click('.more-row button'); await page.waitForFunction((k) => document.querySelectorAll('.grid .card:not(.skel)').length === k, n); }
     const cards = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.grid .card')].map((c) => {
       const s = c.querySelector('.card-sum');
       return [c.querySelector('.card-link').getAttribute('href').split('/').pop(), s && { text: s.textContent, lang: s.lang, dir: s.dir, lines: Math.round(s.clientHeight / parseFloat(getComputedStyle(s).lineHeight)) }];

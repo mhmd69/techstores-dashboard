@@ -138,12 +138,12 @@ How the deployed site behaves:
 | `/order/confirmed` | Reference and total as returned by the server | none |
 | `/p/:page` | Any other `page` that appears in `/content`, for example `about` or `repairs` | `content` |
 
-There is no categories endpoint, so the chips are built from the categories of the products already loaded.
+There is no categories endpoint, so the products page walks the whole catalog in the background (50 products per request, once per visit) and shows a chip for every category it finds. Wide screens show all chips at once; on phones they are one row to swipe.
 
 A product shows its name in the page language (`nameAr`, or `name` if that is `null`) and its own price and currency. Availability is only "In stock" or "Out of stock", because the API sends no stock numbers.
 
 **Descriptions** come from the product's `description`, which the store edits in the dashboard (an edit can take about a minute to show):
-- **Product page:** summary, points, specifications, then "In the box". Empty parts are left out with their heading, and a product with no description shows nothing extra.
+- **Product page:** under the name and above the price: summary, points, specifications, then "In the box". Empty parts are left out with their heading, and a product with no description shows nothing extra.
 - **Cards:** the summary only, cut to 2 lines.
 - **Language:** the page language, or the other one if that is `null` or empty. The block then carries the `lang` and `dir` of its text, and its headings follow that language.
 - **Plain text:** values are never treated as HTML.
